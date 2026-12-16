@@ -249,25 +249,27 @@ def build(results, themes, since):
     """Group fresh, de-duplicated items under the themes they match, with signals and stock effects."""
     groups = {t["theme"]: {"theme": t, "items": []} for t in themes}
     seen = set()
-    for feed, items, _ in results:
-        for it in items:
-            link = safe_link(it["link"])
-            key = story_key(it["title"])
-            # undated items are skipped: without a date we can't tell overnight news from old news
-            if not link or not it["published"] or it["published"] < since or key in seen:
-                continue
-            seen.add(key)
-            for t, hits in match(it, themes):
-                label, words = signal(it, t)
-                by_effect = {"positive": [], "negative": [], "mixed": []}
-                for s in t["stocks"]:
-                    e = effect(label, s.get("react", "same"))
-                    if e in by_effect:
-                        by_effect[e].append(s["symbol"])
-                groups[t["theme"]]["items"].append({
-                    **it, "link": link, "hits": hits, "source": feed["name"], "official": feed.get("official", False),
-                    "signal": label, "signal_words": words,
-                    "good": by_effect["positive"], "bad": by_effect["negative"], "mixed_for": by_effect["mixed"]})
+    # newest first, so a live blog (same link, headline keeps changing) shows once, with its latest headline
+    stories = sorted(((feed, it) for feed, items, _ in results for it in items if it["published"]),
+                     key=lambda p: p[1]["published"], reverse=True)
+    for feed, it in stories:
+        link = safe_link(it["link"])
+        key = story_key(it["title"])
+        # undated items were skipped above: without a date we can't tell overnight news from old news
+        if not link or it["published"] < since or key in seen or link in seen:
+            continue
+        seen.update((key, link))
+        for t, hits in match(it, themes):
+            label, words = signal(it, t)
+            by_effect = {"positive": [], "negative": [], "mixed": []}
+            for s in t["stocks"]:
+                e = effect(label, s.get("react", "same"))
+                if e in by_effect:
+                    by_effect[e].append(s["symbol"])
+            groups[t["theme"]]["items"].append({
+                **it, "link": link, "hits": hits, "source": feed["name"], "official": feed.get("official", False),
+                "signal": label, "signal_words": words,
+                "good": by_effect["positive"], "bad": by_effect["negative"], "mixed_for": by_effect["mixed"]})
     out = []
     for g in groups.values():
         if not g["items"]:

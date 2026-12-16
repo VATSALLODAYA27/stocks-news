@@ -72,7 +72,7 @@
   .bar span:first-child { background: var(--pos); } .bar span:last-child { background: var(--neg); }
 
   /* controls */
-  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); margin-top: 26px; }
+  .controls { padding: 10px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); margin-top: 6px; }
   .controls input[type=search] { flex: 1 1 240px; min-width: 200px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
   .seg button { border: 0; background: none; color: var(--dim); font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; }
@@ -122,6 +122,14 @@
 
   <div class="note"><b>How to read this:</b> each story's lean (▲ positive / ▼ negative) comes from keywords like "rise", "ban" or "rate cut". It is a fast guess to point your research, not buy or sell advice. Read the story itself, and remember others see the same news and prices may already reflect it.</div>
 
+  <div class="controls" role="search">
+    <input type="search" id="q" placeholder="Search news or a stock: symbol, name or short name (HAL, Sun Pharma, L&amp;T)" aria-label="Search">
+    <div class="seg" id="leanFilter" role="group" aria-label="Filter by lean"></div>
+    <label class="check"><input type="checkbox" id="official"> Official sources only</label>
+    <label class="check"><input type="checkbox" id="newOnly"> New only</label>
+    <span class="count" id="shown" aria-live="polite"></span>
+  </div>
+
   <h2 id="topTitle">Most affected stocks</h2>
   <div class="watch" id="top"></div>
 
@@ -131,13 +139,6 @@
   <h2>Themes</h2>
   <div class="overview" id="overview"></div>
 
-  <div class="controls" role="search">
-    <input type="search" id="q" placeholder="Search news or a stock: symbol, name or short name (HAL, Sun Pharma, L&amp;T)" aria-label="Search">
-    <div class="seg" id="leanFilter" role="group" aria-label="Filter by lean"></div>
-    <label class="check"><input type="checkbox" id="official"> Official sources only</label>
-    <label class="check"><input type="checkbox" id="newOnly"> New only</label>
-    <span class="count" id="shown" aria-live="polite"></span>
-  </div>
 
   <main id="themes"></main>
   <p class="warn" id="errors"></p>

@@ -82,6 +82,14 @@ class BuildTests(unittest.TestCase):
         groups = radar.build(results, themes, since=now - timedelta(hours=18))
         self.assertEqual([i["link"] for g in groups for i in g["items"]], ["https://x.com/1"])
 
+    def test_live_blog_shows_once_with_newest_headline(self):
+        themes = radar.compile_themes([dict(t) for t in THEMES])
+        now = datetime(2026, 12, 4, tzinfo=timezone.utc)
+        old = {"title": "Fed live: markets wait", "summary": "", "link": "https://x.com/live", "published": now - timedelta(hours=2)}
+        new = {**old, "title": "Fed live: rate cut announced", "published": now}
+        groups = radar.build([({"name": "A"}, [old, new], None)], themes, since=now - timedelta(hours=5))
+        self.assertEqual([i["title"] for g in groups for i in g["items"]], ["Fed live: rate cut announced"])
+
     def test_report_cannot_be_broken_by_feed_text(self):
         themes = radar.compile_themes([dict(THEMES[1], stocks=[{"symbol": "SBIN", "name": "SBI", "why": "bank"}])])
         now = datetime(2026, 12, 4, tzinfo=timezone.utc)
