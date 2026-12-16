@@ -293,7 +293,7 @@ def report_data(groups, themes, since, now, errors, feed_count, new_since=None, 
         "known": {s["symbol"]: s["name"] for t in themes for s in t["stocks"]},
         "themes": [{
             "name": g["theme"]["theme"], "lean": g["lean"], "pos": g["pos"], "neg": g["neg"],
-            "stocks": [{"symbol": s["symbol"], "name": s["name"], "why": s["why"], "react": s.get("react", "same"),
+            "stocks": [{"symbol": s["symbol"], "name": s["name"], "aka": s.get("aka", []), "why": s["why"], "react": s.get("react", "same"),
                         "effect": effect(g["lean"], s.get("react", "same"))} for s in g["theme"]["stocks"]],
             "items": [{k: i[k] for k in ("title", "summary", "link", "source", "official", "hits", "signal", "signal_words",
                                          "good", "bad", "mixed_for")} | {"published": iso(i["published"]), "new": is_new(i)}

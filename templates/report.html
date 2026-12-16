@@ -49,6 +49,7 @@
   .wtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .wsym { font-weight: 700; font-size: 16px; text-decoration: none; }
   .wname { color: var(--dim); font-size: 13px; }
+  .wwhy { font-size: 13px; margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--line); }
   .wthemes { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
   .wthemes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px dashed var(--line); }
   .wnews { margin: 8px 0 0; padding-left: 16px; font-size: 13px; }
@@ -131,7 +132,7 @@
   <div class="overview" id="overview"></div>
 
   <div class="controls" role="search">
-    <input type="search" id="q" placeholder="Search headlines, sources or stock symbols" aria-label="Search">
+    <input type="search" id="q" placeholder="Search news or a stock: symbol, name or short name (HAL, Sun Pharma, L&amp;T)" aria-label="Search">
     <div class="seg" id="leanFilter" role="group" aria-label="Filter by lean"></div>
     <label class="check"><input type="checkbox" id="official"> Official sources only</label>
     <label class="check"><input type="checkbox" id="newOnly"> New only</label>
@@ -149,7 +150,7 @@ const DATA = /*__DATA__*/null;
 const ARROW = { positive: "▲", negative: "▼", mixed: "◆", unclear: "–" };
 const LABEL = { positive: "Positive", negative: "Negative", mixed: "Mixed", unclear: "Unclear" };
 const SHOW = 6;
-const state = { q: "", lean: "all", official: false, newOnly: false, expanded: new Set() };
+const state = { q: "", qn: "", lean: "all", official: false, newOnly: false, expanded: new Set() };
 const NEW_COUNT = DATA.themes.reduce((n, t) => n + t.items.filter((i) => i.new).length, 0);
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -183,6 +184,18 @@ function renderHeader() {
 
 /* ---------- most affected stocks ---------- */
 const HOURS = 6;
+const STOCK = {};
+for (const t of DATA.themes) for (const s of t.stocks) {
+  const x = (STOCK[s.symbol] ??= { words: [s.symbol, s.name, ...(s.aka || [])], why: {} });
+  x.why[t.name] = s.why;
+}
+// "sun pharma", "SUNPHARMA" and "Sun-Pharma" all compare equal
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const searching = () => state.qn !== "";
+// a stock matches when one of its names starts with the query ("sun" -> Sun Pharma, "lt" -> L&T, not "Consultancy")
+const stockMatches = (sym) => (STOCK[sym]?.words || [sym]).some((w) => norm(w).startsWith(state.qn));
+// headlines match at the start of a word, so "hal" finds "HAL" but not "shall"
+const textMatches = (s) => new RegExp("(^|[^a-z0-9])" + state.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(s.toLowerCase());
 const allItems = () => DATA.themes.flatMap((t) => t.items.map((i) => ({ ...i, theme: t.name })));
 function recentPool() {
   const cut = new Date(DATA.generated) - HOURS * 3600e3;
@@ -190,6 +203,7 @@ function recentPool() {
   return recent.length ? [recent, `last ${HOURS} hours`] : [allItems(), "this report"];
 }
 function renderTop() {
+  document.getElementById("top").replaceChildren();
   const [pool, span] = recentPool();
   document.getElementById("topTitle").textContent = `Most affected stocks · ${span}`;
   const stocks = {};
@@ -210,9 +224,14 @@ function renderTop() {
   }
   const total = (s) => s.pos + s.neg + s.mix;
   const ranked = [...groups.values()]
+    .filter((g) => !searching() || g.syms.some(stockMatches))
     .sort((a, b) => total(b) - total(a) || Math.abs(b.pos - b.neg) - Math.abs(a.pos - a.neg)).slice(0, 8);
   const box = document.getElementById("top");
-  if (!ranked.length) { box.append(el("p", "empty", "No story in this window clearly points good or bad for any stock.")); return; }
+  if (!ranked.length) {
+    box.append(el("p", "empty", searching() ? "No story in this window points good or bad for that stock."
+      : "No story in this window clearly points good or bad for any stock."));
+    return;
+  }
   for (const s of ranked) {
     const lean = s.pos > s.neg ? "positive" : s.neg > s.pos ? "negative" : "mixed";
     const card = el("div", "card wcard");
@@ -222,6 +241,17 @@ function renderTop() {
     s.syms.forEach((sym, n) => { if (n) syms.append(", "); syms.append(link(nseUrl(sym), "wsym", sym)); });
     name.append(syms, el("div", "wname", s.syms.map((x) => DATA.known[x] || x).join(", ")));
     top.append(name, badge(lean));
+    // why it moves: the stock's reason in the theme behind most of its stories
+    const byTheme = {};
+    for (const i of s.items.values()) byTheme[i.theme] = (byTheme[i.theme] || 0) + 1;
+    const themes = Object.keys(byTheme).sort((a, b) => byTheme[b] - byTheme[a]);
+    const bySame = new Map();  // stocks with the same reason share one line
+    for (const sym of s.syms) {
+      const why = themes.map((t) => STOCK[sym]?.why[t]).find(Boolean);
+      if (why) bySame.set(why, [...(bySame.get(why) || []), sym]);
+    }
+    const whys = el("div", "wwhy");
+    for (const [why, syms] of bySame) whys.append(el("div", null, s.syms.length > 1 ? `${syms.join(", ")}: ${why}` : why));
     const counts = el("div", "wcount");
     counts.append(el("span", "positive", `▲ ${s.pos} good`), el("span", "negative", `▼ ${s.neg} bad`));
     if (s.mix) counts.append(el("span", "mixed", `◆ ${s.mix} mixed`));
@@ -236,7 +266,7 @@ function renderTop() {
         if (sum) li.append(el("div", "wmeta", sum));
         news.append(li);
       });
-    card.append(top, counts, news);
+    card.append(top, whys, counts, news);
     box.append(card);
   }
 }
@@ -249,8 +279,12 @@ function renderLatest() {
     else seen.set(i.link, { ...i, themes: [i.theme] });
   }
   const list = document.getElementById("latest");
-  [...seen.values()].sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 15)
-    .forEach((i) => list.append(itemNode(i, i.themes)));
+  list.replaceChildren();
+  const shown = [...seen.values()]
+    .filter((i) => !searching() || textMatches(`${i.title} ${i.source}`) || [...i.good, ...i.bad, ...i.mixed_for].some(stockMatches))
+    .sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 15);
+  shown.forEach((i) => list.append(itemNode(i, i.themes)));
+  if (!shown.length) list.append(el("li", "item empty", "No recent story matches your search."));
 }
 
 /* ---------- overview ---------- */
@@ -310,9 +344,8 @@ function visible(i, t) {
   if (state.lean !== "all" && i.signal !== state.lean) return false;
   if (state.official && !i.official) return false;
   if (state.newOnly && !i.new) return false;
-  if (!state.q) return true;
-  const hay = `${i.title} ${i.source} ${t.stocks.map((s) => s.symbol + " " + s.name).join(" ")}`.toLowerCase();
-  return hay.includes(state.q);
+  if (!searching()) return true;
+  return textMatches(`${i.title} ${i.source}`) || t.stocks.some((s) => stockMatches(s.symbol));
 }
 
 function renderThemes() {
@@ -374,7 +407,7 @@ function renderControls() {
     seg.append(b);
   }
   let t;
-  document.getElementById("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); renderThemes(); }, 150); });
+  document.getElementById("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); state.qn = norm(state.q); renderTop(); renderLatest(); renderThemes(); }, 150); });
   document.getElementById("official").addEventListener("change", (e) => { state.official = e.target.checked; renderThemes(); });
   document.getElementById("newOnly").addEventListener("change", (e) => { state.newOnly = e.target.checked; renderThemes(); });
 }
@@ -384,12 +417,12 @@ const KEY = "radar-view";
 function restoreView() {
   const v = JSON.parse(sessionStorage.getItem(KEY) || "null");
   if (!v) return;
-  Object.assign(state, { q: v.q, lean: v.lean, official: v.official, newOnly: v.newOnly, expanded: new Set(v.expanded) });
+  Object.assign(state, { q: v.q, qn: norm(v.q || ""), lean: v.lean, official: v.official, newOnly: v.newOnly, expanded: new Set(v.expanded) });
   document.getElementById("q").value = v.q;
   document.getElementById("official").checked = v.official;
   document.getElementById("newOnly").checked = v.newOnly;
   document.querySelectorAll("#leanFilter button").forEach((b, n) => b.setAttribute("aria-pressed", String(["all", "positive", "negative", "mixed", "unclear"][n] === v.lean)));
-  renderThemes();
+  renderTop(); renderLatest(); renderThemes();
   window.scrollTo(0, v.y);
 }
 // remember filters and scroll whenever the page is replaced (own reload, or Streamlit swapping in a new report)

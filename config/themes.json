@@ -47,12 +47,18 @@
       {
         "symbol": "EMUDHRA",
         "name": "eMudhra",
-        "why": "digital certificates and signatures; direct link to encryption upgrades"
+        "why": "digital certificates and signatures; direct link to encryption upgrades",
+        "aka": [
+          "e-Mudhra"
+        ]
       },
       {
         "symbol": "QUICKHEAL",
         "name": "Quick Heal",
-        "why": "antivirus and Seqrite enterprise security"
+        "why": "antivirus and Seqrite enterprise security",
+        "aka": [
+          "Seqrite"
+        ]
       },
       {
         "symbol": "TAC",
@@ -114,12 +120,19 @@
       {
         "symbol": "SUNPHARMA",
         "name": "Sun Pharma",
-        "why": "large US generics business"
+        "why": "large US generics business",
+        "aka": [
+          "Sun"
+        ]
       },
       {
         "symbol": "DRREDDY",
         "name": "Dr Reddy's",
-        "why": "large US generics business"
+        "why": "large US generics business",
+        "aka": [
+          "Dr Reddys",
+          "DRL"
+        ]
       },
       {
         "symbol": "LUPIN",
@@ -139,7 +152,11 @@
       {
         "symbol": "ZYDUSLIFE",
         "name": "Zydus Lifesciences",
-        "why": "US generics"
+        "why": "US generics",
+        "aka": [
+          "Zydus",
+          "Cadila"
+        ]
       }
     ]
   },
@@ -189,7 +206,10 @@
       {
         "symbol": "TCS",
         "name": "TCS",
-        "why": "largest Indian IT exporter; US is the biggest market"
+        "why": "largest Indian IT exporter; US is the biggest market",
+        "aka": [
+          "Tata Consultancy"
+        ]
       },
       {
         "symbol": "INFY",
@@ -326,19 +346,28 @@
         "symbol": "BPCL",
         "name": "BPCL",
         "why": "fuel retailer; crude is its main cost",
-        "react": "opposite"
+        "react": "opposite",
+        "aka": [
+          "Bharat Petroleum"
+        ]
       },
       {
         "symbol": "HINDPETRO",
         "name": "HPCL",
         "why": "fuel retailer; crude is its main cost",
-        "react": "opposite"
+        "react": "opposite",
+        "aka": [
+          "Hindustan Petroleum"
+        ]
       },
       {
         "symbol": "IOC",
         "name": "Indian Oil",
         "why": "fuel retailer; crude is its main cost",
-        "react": "opposite"
+        "react": "opposite",
+        "aka": [
+          "IOCL"
+        ]
       }
     ]
   },
@@ -371,7 +400,10 @@
       {
         "symbol": "TATASTEEL",
         "name": "Tata Steel",
-        "why": "steel; global prices and trade duties"
+        "why": "steel; global prices and trade duties",
+        "aka": [
+          "Tata Steel"
+        ]
       },
       {
         "symbol": "JSWSTEEL",
@@ -391,7 +423,10 @@
       {
         "symbol": "NATIONALUM",
         "name": "NALCO",
-        "why": "aluminium"
+        "why": "aluminium",
+        "aka": [
+          "National Aluminium"
+        ]
       }
     ]
   },
@@ -443,27 +478,43 @@
       {
         "symbol": "HAL",
         "name": "Hindustan Aeronautics",
-        "why": "fighter jets and helicopters"
+        "why": "fighter jets and helicopters",
+        "aka": [
+          "Hindustan Aero"
+        ]
       },
       {
         "symbol": "BEL",
         "name": "Bharat Electronics",
-        "why": "defence electronics and radars"
+        "why": "defence electronics and radars",
+        "aka": [
+          "Bharat Elec"
+        ]
       },
       {
         "symbol": "BDL",
         "name": "Bharat Dynamics",
-        "why": "missiles"
+        "why": "missiles",
+        "aka": [
+          "Bharat Dynamics"
+        ]
       },
       {
         "symbol": "MAZDOCK",
         "name": "Mazagon Dock",
-        "why": "warships and submarines"
+        "why": "warships and submarines",
+        "aka": [
+          "Mazagon",
+          "MDL"
+        ]
       },
       {
         "symbol": "COCHINSHIP",
         "name": "Cochin Shipyard",
-        "why": "warships and ship repair"
+        "why": "warships and ship repair",
+        "aka": [
+          "Cochin"
+        ]
       }
     ]
   },
@@ -610,7 +661,11 @@
       {
         "symbol": "M&M",
         "name": "Mahindra & Mahindra",
-        "why": "largest tractor maker; rural demand"
+        "why": "largest tractor maker; rural demand",
+        "aka": [
+          "Mahindra",
+          "MM"
+        ]
       }
     ]
   },
@@ -705,12 +760,18 @@
         "symbol": "SBIN",
         "name": "SBI",
         "why": "cuts help loan growth but squeeze margins",
-        "react": "mixed"
+        "react": "mixed",
+        "aka": [
+          "State Bank"
+        ]
       },
       {
         "symbol": "BAJFINANCE",
         "name": "Bajaj Finance",
-        "why": "lender; cheaper borrowing helps"
+        "why": "lender; cheaper borrowing helps",
+        "aka": [
+          "Bajaj Fin"
+        ]
       },
       {
         "symbol": "DLF",
@@ -752,7 +813,10 @@
       {
         "symbol": "TCS",
         "name": "TCS",
-        "why": "earns in dollars; a weaker rupee lifts profits"
+        "why": "earns in dollars; a weaker rupee lifts profits",
+        "aka": [
+          "Tata Consultancy"
+        ]
       },
       {
         "symbol": "INFY",
@@ -762,13 +826,19 @@
       {
         "symbol": "SUNPHARMA",
         "name": "Sun Pharma",
-        "why": "large exports; a weaker rupee helps"
+        "why": "large exports; a weaker rupee helps",
+        "aka": [
+          "Sun"
+        ]
       },
       {
         "symbol": "BPCL",
         "name": "BPCL",
         "why": "imports crude in dollars; a weaker rupee raises costs",
-        "react": "opposite"
+        "react": "opposite",
+        "aka": [
+          "Bharat Petroleum"
+        ]
       }
     ]
   },
@@ -802,7 +872,11 @@
       {
         "symbol": "M&M",
         "name": "Mahindra & Mahindra",
-        "why": "SUVs, tractors and EVs"
+        "why": "SUVs, tractors and EVs",
+        "aka": [
+          "Mahindra",
+          "MM"
+        ]
       },
       {
         "symbol": "BAJAJ-AUTO",
@@ -817,7 +891,11 @@
       {
         "symbol": "EICHERMOT",
         "name": "Eicher Motors",
-        "why": "Royal Enfield motorcycles"
+        "why": "Royal Enfield motorcycles",
+        "aka": [
+          "Eicher",
+          "Royal Enfield"
+        ]
       },
       {
         "symbol": "EXIDEIND",
@@ -922,7 +1000,11 @@
       {
         "symbol": "LT",
         "name": "Larsen & Toubro",
-        "why": "largest infrastructure builder"
+        "why": "largest infrastructure builder",
+        "aka": [
+          "L&T",
+          "Larsen"
+        ]
       },
       {
         "symbol": "RVNL",
@@ -932,7 +1014,10 @@
       {
         "symbol": "IRFC",
         "name": "IRFC",
-        "why": "finances Indian Railways"
+        "why": "finances Indian Railways",
+        "aka": [
+          "Indian Railway Finance"
+        ]
       },
       {
         "symbol": "IRCTC",
@@ -979,12 +1064,19 @@
       {
         "symbol": "BHARTIARTL",
         "name": "Bharti Airtel",
-        "why": "second-largest telecom operator"
+        "why": "second-largest telecom operator",
+        "aka": [
+          "Airtel"
+        ]
       },
       {
         "symbol": "IDEA",
         "name": "Vodafone Idea",
-        "why": "telecom; heavy AGR dues"
+        "why": "telecom; heavy AGR dues",
+        "aka": [
+          "Vi",
+          "Vodafone"
+        ]
       },
       {
         "symbol": "INDUSTOWER",
@@ -1030,12 +1122,19 @@
       {
         "symbol": "HINDUNILVR",
         "name": "Hindustan Unilever",
-        "why": "largest FMCG company"
+        "why": "largest FMCG company",
+        "aka": [
+          "HUL",
+          "Unilever"
+        ]
       },
       {
         "symbol": "ITC",
         "name": "ITC",
-        "why": "cigarettes, FMCG, hotels"
+        "why": "cigarettes, FMCG, hotels",
+        "aka": [
+          "Indian Tobacco"
+        ]
       },
       {
         "symbol": "NESTLEIND",
@@ -1087,12 +1186,18 @@
       {
         "symbol": "GESHIP",
         "name": "Great Eastern Shipping",
-        "why": "tankers and bulk ships; earns more when rates rise"
+        "why": "tankers and bulk ships; earns more when rates rise",
+        "aka": [
+          "GE Shipping"
+        ]
       },
       {
         "symbol": "SCI",
         "name": "Shipping Corporation of India",
-        "why": "earns more when freight rates rise"
+        "why": "earns more when freight rates rise",
+        "aka": [
+          "Shipping Corp"
+        ]
       },
       {
         "symbol": "CONCOR",
@@ -1137,7 +1242,10 @@
       {
         "symbol": "NIFTYBEES",
         "name": "Nifty 50 ETF",
-        "why": "tracks the whole Nifty 50 index"
+        "why": "tracks the whole Nifty 50 index",
+        "aka": [
+          "Nifty"
+        ]
       }
     ]
   }
