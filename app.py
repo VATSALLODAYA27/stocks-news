@@ -4,6 +4,7 @@ Run:  python -m streamlit run app.py
 A background thread polls every feed every 5 minutes for as long as the app is running,
 whether or not anyone has the page open. The page picks up each new report within a minute.
 """
+import importlib
 import threading
 import time
 from types import SimpleNamespace
@@ -29,6 +30,7 @@ def poller():
         args = SimpleNamespace(hours=18, watch=POLL_MINUTES, reload=False)  # Streamlit refreshes the page itself
         while True:
             try:
+                importlib.reload(radar)  # pick up code pushed to GitHub without a reboot
                 radar.run_once(args, quiet=True)
                 status["last_error"] = None
             except Exception as e:  # keep polling after a bad run (no internet, broken config)
