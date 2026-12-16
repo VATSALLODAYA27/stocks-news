@@ -22,23 +22,37 @@ st.markdown("<style>.block-container{padding:0 0.5rem;max-width:100%} header,foo
 
 
 @st.cache_resource
-def poller():
-    """Started once per server process, shared by every visitor."""
-    status = {"last_error": None}
+def start_lock():
+    return threading.Lock()
 
+
+def poller():
+    """Exactly one background poller per server process, shared by every visitor and every rerun.
+    It survives code pushes, and imports the current radar.py on every check, so pushed changes apply
+    within one poll without a reboot."""
+    with start_lock():  # two visitors arriving at once must not start two pollers
+        running = next((t for t in threading.enumerate() if t.name == "news-poller"), None)
+        if running:
+            return running.status
+        return start_poller()
+
+
+def start_poller():
     def loop():
         args = SimpleNamespace(hours=18, watch=POLL_MINUTES, reload=False)  # Streamlit refreshes the page itself
         while True:
             try:
-                importlib.reload(radar)  # pick up code pushed to GitHub without a reboot
-                radar.run_once(args, quiet=True)
-                status["last_error"] = None
+                # Streamlit swaps out changed modules itself; import_module returns the current one
+                importlib.import_module("radar").run_once(args, quiet=True)
+                thread.status["last_error"] = None
             except Exception as e:  # keep polling after a bad run (no internet, broken config)
-                status["last_error"] = f"{type(e).__name__}: {e}"
+                thread.status["last_error"] = f"{type(e).__name__}: {e}"
             time.sleep(POLL_MINUTES * 60)
 
-    threading.Thread(target=loop, daemon=True, name="radar-poller").start()
-    return status
+    thread = threading.Thread(target=loop, daemon=True, name="news-poller")
+    thread.status = {"last_error": None}
+    thread.start()
+    return thread.status
 
 
 status = poller()
