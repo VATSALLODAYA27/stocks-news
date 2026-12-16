@@ -1,0 +1,10 @@
+{
+  "price": {
+    "positive": ["rise", "rises", "rising", "rose", "surge", "surges", "surged", "jump", "jumps", "jumped", "spike", "spikes", "higher", "rally", "rallies", "rallied", "climb", "climbs", "climbed", "soar", "soars", "soared", "record high", "hits high", "firms"],
+    "negative": ["fall", "falls", "falling", "fell", "drop", "drops", "dropped", "slump", "slumps", "slumped", "plunge", "plunges", "plunged", "lower", "decline", "declines", "declined", "eases", "eased", "slip", "slips", "slipped", "tumble", "tumbles", "tumbled", "sink", "sinks", "sank", "slide", "slides", "retreat", "retreats", "glut"]
+  },
+  "growth": {
+    "positive": ["record", "growth", "grows", "rise", "rises", "surge", "surges", "jump", "jumps", "boost", "boosts", "strong demand", "recovery", "revival", "subsidy", "incentive", "PLI", "GST cut", "approves", "approved", "order", "orders", "contract", "contracts", "wins", "awarded"],
+    "negative": ["decline", "declines", "fall", "falls", "slump", "slumps", "drop", "drops", "slowdown", "weak demand", "GST hike", "penalty", "ban", "delay", "delays", "cancelled", "cancels", "probe", "recall", "recalls"]
+  }
+}

@@ -1,0 +1,1144 @@
+[
+  {
+    "theme": "Cybersecurity & encryption",
+    "keywords": [
+      "cybersecurity",
+      "cyber security",
+      "cyberattack",
+      "cyber attack",
+      "cyberattacks",
+      "ransomware",
+      "data breach",
+      "encryption",
+      "post-quantum",
+      "quantum-safe",
+      "cryptography",
+      "zero-day",
+      "CISA",
+      "NSA"
+    ],
+    "news_query": "cybersecurity OR ransomware OR \"post-quantum\" OR encryption warning",
+    "signals": {
+      "positive": [
+        "warning",
+        "warns",
+        "urges",
+        "attack",
+        "attacks",
+        "breach",
+        "breaches",
+        "hacked",
+        "advisory",
+        "threat",
+        "threats",
+        "mandate",
+        "mandates",
+        "deadline",
+        "spending"
+      ],
+      "negative": [
+        "budget cut",
+        "spending cut",
+        "replaces",
+        "replace"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "EMUDHRA",
+        "name": "eMudhra",
+        "why": "digital certificates and signatures; direct link to encryption upgrades"
+      },
+      {
+        "symbol": "QUICKHEAL",
+        "name": "Quick Heal",
+        "why": "antivirus and Seqrite enterprise security"
+      },
+      {
+        "symbol": "TAC",
+        "name": "TAC Infosec",
+        "why": "vulnerability scanning and cyber-risk scoring (NSE SME)"
+      },
+      {
+        "symbol": "SAKSOFT",
+        "name": "Saksoft",
+        "why": "IT services with a security practice; moved with this theme in Dec 2026"
+      }
+    ]
+  },
+  {
+    "theme": "US pharma regulation",
+    "keywords": [
+      "FDA",
+      "USFDA",
+      "warning letter",
+      "import alert",
+      "Form 483",
+      "drug approval",
+      "generic drug",
+      "generic drugs",
+      "drug pricing",
+      "pharma tariff",
+      "pharmaceutical tariff"
+    ],
+    "news_query": "FDA India pharma OR \"warning letter\" OR \"pharma tariff\"",
+    "signals": {
+      "positive": [
+        "approval",
+        "approves",
+        "approved",
+        "clears",
+        "cleared",
+        "exempt",
+        "exemption",
+        "relief",
+        "launch",
+        "launches"
+      ],
+      "negative": [
+        "warning letter",
+        "import alert",
+        "recall",
+        "recalls",
+        "ban",
+        "tariff",
+        "tariffs",
+        "penalty",
+        "Form 483",
+        "rejects",
+        "rejected",
+        "observations"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "SUNPHARMA",
+        "name": "Sun Pharma",
+        "why": "large US generics business"
+      },
+      {
+        "symbol": "DRREDDY",
+        "name": "Dr Reddy's",
+        "why": "large US generics business"
+      },
+      {
+        "symbol": "LUPIN",
+        "name": "Lupin",
+        "why": "US generics; sensitive to FDA plant inspections"
+      },
+      {
+        "symbol": "AUROPHARMA",
+        "name": "Aurobindo Pharma",
+        "why": "US generics; sensitive to FDA plant inspections"
+      },
+      {
+        "symbol": "CIPLA",
+        "name": "Cipla",
+        "why": "US generics and respiratory drugs"
+      },
+      {
+        "symbol": "ZYDUSLIFE",
+        "name": "Zydus Lifesciences",
+        "why": "US generics"
+      }
+    ]
+  },
+  {
+    "theme": "US visas & IT outsourcing",
+    "keywords": [
+      "H-1B",
+      "H1B",
+      "work visa",
+      "visa fee",
+      "outsourcing",
+      "offshoring",
+      "IT services",
+      "tech layoffs"
+    ],
+    "news_query": "H-1B OR \"visa fee\" OR outsourcing India IT",
+    "signals": {
+      "positive": [
+        "eases",
+        "relief",
+        "scrapped",
+        "rollback",
+        "deal",
+        "deals",
+        "contract",
+        "contracts",
+        "wins",
+        "demand"
+      ],
+      "negative": [
+        "fee",
+        "fees",
+        "hike",
+        "restrict",
+        "restricts",
+        "restriction",
+        "restrictions",
+        "ban",
+        "crackdown",
+        "tighten",
+        "tightens",
+        "layoffs",
+        "cuts"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "TCS",
+        "name": "TCS",
+        "why": "largest Indian IT exporter; US is the biggest market"
+      },
+      {
+        "symbol": "INFY",
+        "name": "Infosys",
+        "why": "US-heavy IT services"
+      },
+      {
+        "symbol": "WIPRO",
+        "name": "Wipro",
+        "why": "US-heavy IT services"
+      },
+      {
+        "symbol": "HCLTECH",
+        "name": "HCLTech",
+        "why": "US-heavy IT services"
+      },
+      {
+        "symbol": "TECHM",
+        "name": "Tech Mahindra",
+        "why": "IT services; telecom clients"
+      }
+    ]
+  },
+  {
+    "theme": "Tariffs & exports",
+    "keywords": [
+      "tariff",
+      "tariffs",
+      "trade deal",
+      "USTR",
+      "countervailing duty",
+      "export ban",
+      "sanctions",
+      "Section 232"
+    ],
+    "news_query": "tariff India OR \"trade deal\" India",
+    "signals": {
+      "positive": [
+        "trade deal",
+        "relief",
+        "cut",
+        "cuts",
+        "reduce",
+        "reduces",
+        "exempt",
+        "exemption",
+        "lowered",
+        "eases",
+        "rollback",
+        "pause"
+      ],
+      "negative": [
+        "hike",
+        "hikes",
+        "raise",
+        "raises",
+        "impose",
+        "imposes",
+        "imposed",
+        "new tariffs",
+        "sanctions",
+        "ban",
+        "threat",
+        "threatens",
+        "retaliation",
+        "duty",
+        "duties"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "WELSPUNLIV",
+        "name": "Welspun Living",
+        "why": "home textiles exporter to the US"
+      },
+      {
+        "symbol": "GOKEX",
+        "name": "Gokaldas Exports",
+        "why": "garment exporter to the US"
+      },
+      {
+        "symbol": "AVANTIFEED",
+        "name": "Avanti Feeds",
+        "why": "shrimp feed and exports; shrimp faces US tariffs and duties"
+      },
+      {
+        "symbol": "APEX",
+        "name": "Apex Frozen Foods",
+        "why": "shrimp exporter to the US"
+      }
+    ]
+  },
+  {
+    "theme": "Crude oil",
+    "keywords": [
+      "crude",
+      "oil price",
+      "oil prices",
+      "OPEC",
+      "OPEC+",
+      "Brent",
+      "oil output",
+      "Strait of Hormuz"
+    ],
+    "news_query": "crude oil OR OPEC OR Brent",
+    "signals": {
+      "use": "price",
+      "positive": [
+        "output cut",
+        "supply cut",
+        "production cut",
+        "tanker attack",
+        "tanker attacks"
+      ],
+      "negative": [
+        "raise output",
+        "output hike",
+        "boost output",
+        "oversupply"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "ONGC",
+        "name": "ONGC",
+        "why": "oil producer; earns more when crude rises"
+      },
+      {
+        "symbol": "OIL",
+        "name": "Oil India",
+        "why": "oil producer; earns more when crude rises"
+      },
+      {
+        "symbol": "BPCL",
+        "name": "BPCL",
+        "why": "fuel retailer; crude is its main cost",
+        "react": "opposite"
+      },
+      {
+        "symbol": "HINDPETRO",
+        "name": "HPCL",
+        "why": "fuel retailer; crude is its main cost",
+        "react": "opposite"
+      },
+      {
+        "symbol": "IOC",
+        "name": "Indian Oil",
+        "why": "fuel retailer; crude is its main cost",
+        "react": "opposite"
+      }
+    ]
+  },
+  {
+    "theme": "Metals",
+    "keywords": [
+      "steel",
+      "aluminium",
+      "aluminum",
+      "copper",
+      "LME",
+      "iron ore",
+      "zinc"
+    ],
+    "news_query": "steel OR aluminium OR copper prices OR LME",
+    "signals": {
+      "use": "price",
+      "positive": [
+        "anti-dumping",
+        "safeguard duty",
+        "China stimulus"
+      ],
+      "negative": [
+        "US tariff",
+        "dumping",
+        "cheap imports"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "TATASTEEL",
+        "name": "Tata Steel",
+        "why": "steel; global prices and trade duties"
+      },
+      {
+        "symbol": "JSWSTEEL",
+        "name": "JSW Steel",
+        "why": "steel; global prices and trade duties"
+      },
+      {
+        "symbol": "HINDALCO",
+        "name": "Hindalco",
+        "why": "aluminium and copper; owns Novelis (US/Europe)"
+      },
+      {
+        "symbol": "VEDL",
+        "name": "Vedanta",
+        "why": "aluminium, zinc, oil"
+      },
+      {
+        "symbol": "NATIONALUM",
+        "name": "NALCO",
+        "why": "aluminium"
+      }
+    ]
+  },
+  {
+    "theme": "Defence",
+    "keywords": [
+      "defence",
+      "defense",
+      "military",
+      "missile",
+      "fighter jet",
+      "warship",
+      "arms deal",
+      "border clash",
+      "ceasefire"
+    ],
+    "news_query": "India defence order OR missile OR \"arms deal\"",
+    "signals": {
+      "positive": [
+        "order",
+        "orders",
+        "contract",
+        "contracts",
+        "deal",
+        "approves",
+        "approved",
+        "clash",
+        "tension",
+        "tensions",
+        "attack",
+        "strike",
+        "strikes",
+        "budget",
+        "export",
+        "exports"
+      ],
+      "negative": [
+        "ceasefire",
+        "peace deal",
+        "peace talks",
+        "cancel",
+        "cancels",
+        "cancelled",
+        "delay",
+        "delays"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "HAL",
+        "name": "Hindustan Aeronautics",
+        "why": "fighter jets and helicopters"
+      },
+      {
+        "symbol": "BEL",
+        "name": "Bharat Electronics",
+        "why": "defence electronics and radars"
+      },
+      {
+        "symbol": "BDL",
+        "name": "Bharat Dynamics",
+        "why": "missiles"
+      },
+      {
+        "symbol": "MAZDOCK",
+        "name": "Mazagon Dock",
+        "why": "warships and submarines"
+      },
+      {
+        "symbol": "COCHINSHIP",
+        "name": "Cochin Shipyard",
+        "why": "warships and ship repair"
+      }
+    ]
+  },
+  {
+    "theme": "AI & semiconductors",
+    "keywords": [
+      "semiconductor",
+      "semiconductors",
+      "chipmaker",
+      "AI chip",
+      "AI chips",
+      "GPU",
+      "GPUs",
+      "Nvidia",
+      "NVIDIA",
+      "TSMC",
+      "data center",
+      "data centre",
+      "datacenter"
+    ],
+    "news_query": "semiconductor OR Nvidia OR \"AI chips\" OR \"data center\"",
+    "signals": {
+      "use": "growth",
+      "positive": [
+        "investment",
+        "investments",
+        "fab",
+        "plant",
+        "partnership",
+        "expansion",
+        "expands"
+      ],
+      "negative": [
+        "export control",
+        "export controls",
+        "restriction",
+        "restrictions",
+        "tariff",
+        "tariffs",
+        "glut"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "TATAELXSI",
+        "name": "Tata Elxsi",
+        "why": "chip and product design services"
+      },
+      {
+        "symbol": "KAYNES",
+        "name": "Kaynes Technology",
+        "why": "electronics manufacturing and chip packaging"
+      },
+      {
+        "symbol": "DIXON",
+        "name": "Dixon Technologies",
+        "why": "electronics manufacturing"
+      },
+      {
+        "symbol": "MOSCHIP",
+        "name": "MosChip",
+        "why": "chip design services"
+      },
+      {
+        "symbol": "NETWEB",
+        "name": "Netweb Technologies",
+        "why": "AI servers and supercomputers"
+      }
+    ]
+  },
+  {
+    "theme": "Monsoon & agriculture",
+    "keywords": [
+      "monsoon",
+      "El Nino",
+      "El Niño",
+      "La Nina",
+      "La Niña",
+      "rainfall",
+      "kharif",
+      "rabi",
+      "MSP",
+      "fertiliser",
+      "fertilizer",
+      "urea",
+      "wheat",
+      "rice export",
+      "rice exports"
+    ],
+    "news_query": "monsoon India OR \"El Nino\" OR fertiliser India OR MSP",
+    "signals": {
+      "positive": [
+        "normal monsoon",
+        "above normal",
+        "good rainfall",
+        "surplus",
+        "subsidy",
+        "MSP hike",
+        "higher MSP",
+        "record harvest",
+        "bumper",
+        "La Nina",
+        "La Niña"
+      ],
+      "negative": [
+        "weak monsoon",
+        "deficient",
+        "deficit",
+        "drought",
+        "El Nino",
+        "El Niño",
+        "heatwave",
+        "below normal",
+        "delayed monsoon",
+        "at risk"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "CHAMBLFERT",
+        "name": "Chambal Fertilisers",
+        "why": "urea; depends on monsoon and subsidies"
+      },
+      {
+        "symbol": "COROMANDEL",
+        "name": "Coromandel International",
+        "why": "fertilisers and crop protection"
+      },
+      {
+        "symbol": "UPL",
+        "name": "UPL",
+        "why": "crop protection chemicals"
+      },
+      {
+        "symbol": "PIIND",
+        "name": "PI Industries",
+        "why": "crop protection chemicals"
+      },
+      {
+        "symbol": "ESCORTS",
+        "name": "Escorts Kubota",
+        "why": "tractors; rural demand"
+      },
+      {
+        "symbol": "M&M",
+        "name": "Mahindra & Mahindra",
+        "why": "largest tractor maker; rural demand"
+      }
+    ]
+  },
+  {
+    "theme": "Gold",
+    "keywords": [
+      "gold",
+      "gold price",
+      "bullion",
+      "safe haven",
+      "safe-haven"
+    ],
+    "news_query": "gold price OR bullion",
+    "signals": {
+      "use": "price"
+    },
+    "stocks": [
+      {
+        "symbol": "TITAN",
+        "name": "Titan",
+        "why": "higher gold lifts inventory value but can cut jewellery demand",
+        "react": "mixed"
+      },
+      {
+        "symbol": "MUTHOOTFIN",
+        "name": "Muthoot Finance",
+        "why": "gold loans; higher gold lifts loan values"
+      },
+      {
+        "symbol": "MANAPPURAM",
+        "name": "Manappuram Finance",
+        "why": "gold loans; higher gold lifts loan values"
+      }
+    ]
+  },
+  {
+    "theme": "Interest rates",
+    "keywords": [
+      "Federal Reserve",
+      "Fed",
+      "rate cut",
+      "rate hike",
+      "interest rate",
+      "interest rates",
+      "RBI",
+      "repo rate",
+      "inflation",
+      "CPI"
+    ],
+    "news_query": "\"Federal Reserve\" OR RBI \"repo rate\" OR \"rate cut\"",
+    "signals": {
+      "positive": [
+        "rate cut",
+        "rate cuts",
+        "cuts rates",
+        "cut rates",
+        "lowers rates",
+        "easing",
+        "dovish",
+        "inflation eases",
+        "inflation cools",
+        "softer inflation"
+      ],
+      "negative": [
+        "rate hike",
+        "rate hikes",
+        "hikes rates",
+        "raises rates",
+        "hawkish",
+        "inflation rises",
+        "sticky inflation",
+        "higher inflation",
+        "hike",
+        "hikes",
+        "hiking"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "HDFCBANK",
+        "name": "HDFC Bank",
+        "why": "cuts help loan growth but squeeze margins",
+        "react": "mixed"
+      },
+      {
+        "symbol": "ICICIBANK",
+        "name": "ICICI Bank",
+        "why": "cuts help loan growth but squeeze margins",
+        "react": "mixed"
+      },
+      {
+        "symbol": "SBIN",
+        "name": "SBI",
+        "why": "cuts help loan growth but squeeze margins",
+        "react": "mixed"
+      },
+      {
+        "symbol": "BAJFINANCE",
+        "name": "Bajaj Finance",
+        "why": "lender; cheaper borrowing helps"
+      },
+      {
+        "symbol": "DLF",
+        "name": "DLF",
+        "why": "real estate; cheaper home loans lift demand"
+      }
+    ]
+  },
+  {
+    "theme": "Rupee & dollar",
+    "keywords": [
+      "rupee",
+      "dollar index",
+      "DXY",
+      "forex reserves"
+    ],
+    "news_query": "rupee dollar OR \"forex reserves\"",
+    "signals": {
+      "positive": [
+        "rupee falls",
+        "rupee slips",
+        "rupee weakens",
+        "rupee slides",
+        "rupee declines",
+        "record low",
+        "all-time low",
+        "dollar strengthens"
+      ],
+      "negative": [
+        "rupee gains",
+        "rupee rises",
+        "rupee strengthens",
+        "rupee climbs",
+        "rupee jumps",
+        "dollar weakens"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "TCS",
+        "name": "TCS",
+        "why": "earns in dollars; a weaker rupee lifts profits"
+      },
+      {
+        "symbol": "INFY",
+        "name": "Infosys",
+        "why": "earns in dollars; a weaker rupee lifts profits"
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "name": "Sun Pharma",
+        "why": "large exports; a weaker rupee helps"
+      },
+      {
+        "symbol": "BPCL",
+        "name": "BPCL",
+        "why": "imports crude in dollars; a weaker rupee raises costs",
+        "react": "opposite"
+      }
+    ]
+  },
+  {
+    "theme": "Auto & EV",
+    "keywords": [
+      "car sales",
+      "auto sales",
+      "vehicle sales",
+      "EV",
+      "EVs",
+      "electric vehicle",
+      "electric vehicles",
+      "two-wheeler",
+      "two-wheelers",
+      "passenger vehicle",
+      "passenger vehicles",
+      "SIAM",
+      "FADA"
+    ],
+    "news_query": "India auto sales OR \"electric vehicle\" India OR SIAM",
+    "signals": {
+      "use": "growth"
+    },
+    "stocks": [
+      {
+        "symbol": "MARUTI",
+        "name": "Maruti Suzuki",
+        "why": "largest carmaker"
+      },
+      {
+        "symbol": "M&M",
+        "name": "Mahindra & Mahindra",
+        "why": "SUVs, tractors and EVs"
+      },
+      {
+        "symbol": "BAJAJ-AUTO",
+        "name": "Bajaj Auto",
+        "why": "two-wheelers and exports"
+      },
+      {
+        "symbol": "TVSMOTOR",
+        "name": "TVS Motor",
+        "why": "two-wheelers and electric scooters"
+      },
+      {
+        "symbol": "EICHERMOT",
+        "name": "Eicher Motors",
+        "why": "Royal Enfield motorcycles"
+      },
+      {
+        "symbol": "EXIDEIND",
+        "name": "Exide Industries",
+        "why": "batteries, including EV cells"
+      }
+    ]
+  },
+  {
+    "theme": "Power & renewables",
+    "keywords": [
+      "power demand",
+      "electricity demand",
+      "peak demand",
+      "renewable",
+      "renewables",
+      "solar",
+      "wind energy",
+      "green hydrogen",
+      "power tariff",
+      "coal"
+    ],
+    "news_query": "India power demand OR solar India OR renewable energy India",
+    "signals": {
+      "use": "growth",
+      "positive": [
+        "record demand",
+        "peak demand",
+        "tender",
+        "auction",
+        "capacity addition"
+      ],
+      "negative": [
+        "curtailment",
+        "duty",
+        "duties",
+        "oversupply"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "NTPC",
+        "name": "NTPC",
+        "why": "largest power producer"
+      },
+      {
+        "symbol": "POWERGRID",
+        "name": "Power Grid",
+        "why": "transmission lines"
+      },
+      {
+        "symbol": "TATAPOWER",
+        "name": "Tata Power",
+        "why": "power, solar and EV charging"
+      },
+      {
+        "symbol": "ADANIGREEN",
+        "name": "Adani Green",
+        "why": "solar and wind"
+      },
+      {
+        "symbol": "SUZLON",
+        "name": "Suzlon",
+        "why": "wind turbines"
+      },
+      {
+        "symbol": "NHPC",
+        "name": "NHPC",
+        "why": "hydro power"
+      }
+    ]
+  },
+  {
+    "theme": "Infrastructure & railways",
+    "keywords": [
+      "infrastructure",
+      "capex",
+      "railway",
+      "railways",
+      "Vande Bharat",
+      "highway",
+      "highways",
+      "NHAI",
+      "metro rail",
+      "cement"
+    ],
+    "news_query": "India infrastructure capex OR railways order OR NHAI",
+    "signals": {
+      "use": "growth",
+      "positive": [
+        "allocation",
+        "capex boost",
+        "project",
+        "projects"
+      ],
+      "negative": [
+        "cut",
+        "cuts"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "LT",
+        "name": "Larsen & Toubro",
+        "why": "largest infrastructure builder"
+      },
+      {
+        "symbol": "RVNL",
+        "name": "Rail Vikas Nigam",
+        "why": "railway projects"
+      },
+      {
+        "symbol": "IRFC",
+        "name": "IRFC",
+        "why": "finances Indian Railways"
+      },
+      {
+        "symbol": "IRCTC",
+        "name": "IRCTC",
+        "why": "railway ticketing and catering"
+      },
+      {
+        "symbol": "ULTRACEMCO",
+        "name": "UltraTech Cement",
+        "why": "largest cement maker; construction demand"
+      }
+    ]
+  },
+  {
+    "theme": "Telecom",
+    "keywords": [
+      "telecom",
+      "5G",
+      "spectrum",
+      "AGR",
+      "TRAI",
+      "satellite internet",
+      "Starlink"
+    ],
+    "news_query": "India telecom tariff OR TRAI OR spectrum auction",
+    "signals": {
+      "positive": [
+        "tariff hike",
+        "price hike",
+        "ARPU",
+        "subscribers",
+        "relief",
+        "waiver"
+      ],
+      "negative": [
+        "penalty",
+        "dues",
+        "AGR dues",
+        "price war",
+        "Starlink"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "BHARTIARTL",
+        "name": "Bharti Airtel",
+        "why": "second-largest telecom operator"
+      },
+      {
+        "symbol": "IDEA",
+        "name": "Vodafone Idea",
+        "why": "telecom; heavy AGR dues"
+      },
+      {
+        "symbol": "INDUSTOWER",
+        "name": "Indus Towers",
+        "why": "telecom towers; depends on operators' health"
+      }
+    ]
+  },
+  {
+    "theme": "FMCG & consumption",
+    "keywords": [
+      "FMCG",
+      "consumer demand",
+      "rural demand",
+      "urban demand",
+      "consumption",
+      "GST",
+      "palm oil"
+    ],
+    "news_query": "India FMCG demand OR rural demand OR GST rate",
+    "signals": {
+      "positive": [
+        "GST cut",
+        "demand recovery",
+        "revival",
+        "strong demand",
+        "growth",
+        "rises",
+        "pick up",
+        "picks up"
+      ],
+      "negative": [
+        "GST hike",
+        "slowdown",
+        "weak demand",
+        "decline",
+        "declines",
+        "palm oil rises",
+        "input costs"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "HINDUNILVR",
+        "name": "Hindustan Unilever",
+        "why": "largest FMCG company"
+      },
+      {
+        "symbol": "ITC",
+        "name": "ITC",
+        "why": "cigarettes, FMCG, hotels"
+      },
+      {
+        "symbol": "NESTLEIND",
+        "name": "Nestle India",
+        "why": "packaged foods"
+      },
+      {
+        "symbol": "DABUR",
+        "name": "Dabur",
+        "why": "rural-heavy FMCG"
+      },
+      {
+        "symbol": "BRITANNIA",
+        "name": "Britannia",
+        "why": "biscuits and dairy"
+      }
+    ]
+  },
+  {
+    "theme": "Shipping & freight",
+    "keywords": [
+      "freight rates",
+      "Red Sea",
+      "Suez",
+      "container rates",
+      "Houthi",
+      "Houthis",
+      "shipping rates",
+      "tanker rates"
+    ],
+    "news_query": "\"freight rates\" OR \"Red Sea\" shipping OR \"tanker rates\"",
+    "signals": {
+      "use": "price",
+      "positive": [
+        "disruption",
+        "attack",
+        "attacks",
+        "diversion"
+      ],
+      "negative": [
+        "reopen",
+        "reopens",
+        "ceasefire",
+        "normalise",
+        "normalize"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "GESHIP",
+        "name": "Great Eastern Shipping",
+        "why": "tankers and bulk ships; earns more when rates rise"
+      },
+      {
+        "symbol": "SCI",
+        "name": "Shipping Corporation of India",
+        "why": "earns more when freight rates rise"
+      },
+      {
+        "symbol": "CONCOR",
+        "name": "Container Corporation",
+        "why": "container logistics; higher volumes help, disruption hurts",
+        "react": "mixed"
+      }
+    ]
+  },
+  {
+    "theme": "Indian market overall",
+    "keywords": [
+      "Sensex",
+      "Nifty",
+      "FII",
+      "FIIs",
+      "FPI",
+      "FPIs",
+      "foreign investors",
+      "foreign inflows"
+    ],
+    "news_query": "Sensex Nifty FII OR FPI flows",
+    "signals": {
+      "use": "price",
+      "positive": [
+        "inflow",
+        "inflows",
+        "buying",
+        "net buyers"
+      ],
+      "negative": [
+        "outflow",
+        "outflows",
+        "selling",
+        "selloff",
+        "sell-off",
+        "net sellers",
+        "crash"
+      ]
+    },
+    "stocks": [
+      {
+        "symbol": "NIFTYBEES",
+        "name": "Nifty 50 ETF",
+        "why": "tracks the whole Nifty 50 index"
+      }
+    ]
+  }
+]

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overnight News Radar</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #16181d; --dim: #5d6472; --line: #e3e6eb;
+    --pos: #127a43; --pos-bg: #e5f5ec; --neg: #b42318; --neg-bg: #fdecea;
+    --mix: #8a5a00; --mix-bg: #fdf3dd; --unc: #5d6472; --unc-bg: #eef0f3; --accent: #2457d6;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --card: #171a21; --text: #e6e8ec; --dim: #98a0ae; --line: #2a2f3a;
+      --pos: #4cc38a; --pos-bg: #133324; --neg: #f2786c; --neg-bg: #3a1714;
+      --mix: #e3b341; --mix-bg: #352a10; --unc: #98a0ae; --unc-bg: #232833; --accent: #7aa2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  /* faint tiled watermark; grey at low opacity so it shows in light and dark mode without hurting readability */
+  body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' transform='rotate(-25 160 100)' font-family='system-ui,sans-serif' font-size='22' font-weight='700' fill='%23888' fill-opacity='0.07'%3EMade by Vatsal%3C/text%3E%3C/svg%3E"); }
+  body { margin: 0; background-color: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--dim); }
+  .stat b { color: var(--text); font-size: 16px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--mix); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--dim); margin-bottom: 20px; }
+  .note b { color: var(--text); }
+
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); margin: 26px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .positive { color: var(--pos); background: var(--pos-bg); }
+  .negative { color: var(--neg); background: var(--neg-bg); }
+  .mixed { color: var(--mix); background: var(--mix-bg); }
+  .unclear { color: var(--unc); background: var(--unc-bg); }
+
+  /* my stocks */
+  .watch { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .wcard { padding: 14px; }
+  .wtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .wsym { font-weight: 700; font-size: 16px; text-decoration: none; }
+  .wname { color: var(--dim); font-size: 13px; }
+  .wthemes { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .wthemes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px dashed var(--line); }
+  .wnews { margin: 8px 0 0; padding-left: 16px; font-size: 13px; }
+  .wnews li { margin: 4px 0; }
+  .empty { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  .wcount { display: flex; gap: 10px; font-size: 13px; font-weight: 600; margin-top: 8px; }
+  .wcount span { background: none; }
+  .wmeta { color: var(--dim); font-size: 12px; }
+  .latest { padding: 0 18px; margin: 0; }
+  .latest .item:first-child { border-top: 0; }
+  .summary { margin: 4px 0 0; font-size: 14px; color: var(--dim); }
+
+  /* overview */
+  .overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .ocard { padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s; }
+  .ocard:hover, .ocard:focus-visible { border-color: var(--accent); outline: none; }
+  .oname { font-weight: 600; font-size: 14px; }
+  .ometa { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; color: var(--dim); }
+  .bar { display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: var(--unc-bg); margin-top: 8px; }
+  .bar span:first-child { background: var(--pos); } .bar span:last-child { background: var(--neg); }
+
+  /* controls */
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); margin-top: 26px; }
+  .controls input[type=search] { flex: 1 1 240px; min-width: 200px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: none; color: var(--dim); font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .check { font-size: 13px; color: var(--dim); display: inline-flex; gap: 6px; align-items: center; }
+  .count { font-size: 13px; color: var(--dim); margin-left: auto; }
+
+  /* theme sections */
+  .theme { margin-top: 16px; padding: 16px 18px; scroll-margin-top: 70px; }
+  .thead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .thead h3 { margin: 0; font-size: 18px; }
+  .tcount { color: var(--dim); font-size: 13px; }
+  .stocks { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+  .stock { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; text-decoration: none; font-size: 13px; }
+  .stock .sym { font-weight: 700; }
+  .stock .nm { color: var(--dim); }
+  details.why { font-size: 13px; color: var(--dim); margin: 6px 0 4px; }
+  details.why summary { cursor: pointer; width: fit-content; }
+  details.why ul { margin: 6px 0 0; padding-left: 18px; }
+  .items { list-style: none; margin: 10px 0 0; padding: 0; }
+  .item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .item a.title { font-weight: 600; text-decoration: none; }
+  .item a.title:hover { text-decoration: underline; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 5px; font-size: 12px; color: var(--dim); }
+  .official { color: var(--pos); font-weight: 600; }
+  .effects { margin-top: 5px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .effects .positive, .effects .negative, .effects .mixed { background: none; font-weight: 600; }
+  .kw { font-size: 12px; color: var(--dim); }
+  .more { margin-top: 10px; border: 1px solid var(--line); background: none; color: var(--accent); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .warn { color: var(--dim); font-size: 12px; margin-top: 30px; }
+  .credit { text-align: center; color: var(--dim); font-size: 13px; margin-top: 28px; letter-spacing: 0.02em; }
+  .credit b { color: var(--text); }
+  .new { color: #fff; background: var(--accent); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 2px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Overnight News Radar</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="note"><b>How to read this:</b> each story's lean (▲ positive / ▼ negative) comes from keywords like "rise", "ban" or "rate cut". It is a fast guess to point your research, not buy or sell advice. Read the story itself, and remember others see the same news and prices may already reflect it.</div>
+
+  <h2 id="topTitle">Most affected stocks</h2>
+  <div class="watch" id="top"></div>
+
+  <h2>Latest news</h2>
+  <ul class="card latest items" id="latest"></ul>
+
+  <h2>Themes</h2>
+  <div class="overview" id="overview"></div>
+
+  <div class="controls" role="search">
+    <input type="search" id="q" placeholder="Search headlines, sources or stock symbols" aria-label="Search">
+    <div class="seg" id="leanFilter" role="group" aria-label="Filter by lean"></div>
+    <label class="check"><input type="checkbox" id="official"> Official sources only</label>
+    <label class="check"><input type="checkbox" id="newOnly"> New only</label>
+    <span class="count" id="shown" aria-live="polite"></span>
+  </div>
+
+  <main id="themes"></main>
+  <p class="warn" id="errors"></p>
+  <footer class="credit">Made by <b>Vatsal</b></footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const ARROW = { positive: "▲", negative: "▼", mixed: "◆", unclear: "–" };
+const LABEL = { positive: "Positive", negative: "Negative", mixed: "Mixed", unclear: "Unclear" };
+const SHOW = 6;
+const state = { q: "", lean: "all", official: false, newOnly: false, expanded: new Set() };
+const NEW_COUNT = DATA.themes.reduce((n, t) => n + t.items.filter((i) => i.new).length, 0);
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const badge = (lean, extra = "") => el("span", `badge ${lean}`, `${ARROW[lean]} ${LABEL[lean]}${extra}`);
+const nseUrl = (sym) => "https://www.nseindia.com/get-quotes/equity?symbol=" + encodeURIComponent(sym);
+const slug = (s) => "t-" + s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const ist = (iso) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 60) return `${Math.max(m, 0)}m ago`;
+  if (m < 48 * 60) return `${Math.round(m / 60)}h ago`;
+  return `${Math.round(m / 1440)}d ago`;
+}
+function link(href, cls, text) { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+
+function combine(effects) {
+  const set = new Set(effects.filter((e) => e !== "unclear"));
+  return set.size === 0 ? "unclear" : set.size === 1 ? [...set][0] : "mixed";
+}
+
+/* ---------- header ---------- */
+function renderHeader() {
+  const stories = DATA.themes.reduce((n, t) => n + t.total, 0);
+  document.getElementById("sub").textContent = `${DATA.refresh ? `Live, checking every ${DATA.refresh} min · last check` : "Built"} ${ist(DATA.generated)} IST · news since ${ist(DATA.since)} IST${NEW_COUNT ? ` · ${NEW_COUNT} new in the last hour` : ""}`;
+  const stats = document.getElementById("stats");
+  for (const [n, label] of [[DATA.feed_count, "sources"], [DATA.themes.length, "active themes"], [stories, "matches"]]) {
+    const s = el("div", "stat"); s.append(el("b", null, String(n)), label); stats.append(s);
+  }
+  if (DATA.errors.length) document.getElementById("errors").textContent = `Sources that failed this run: ${DATA.errors.join("; ")}`;
+}
+
+/* ---------- most affected stocks ---------- */
+const HOURS = 6;
+const allItems = () => DATA.themes.flatMap((t) => t.items.map((i) => ({ ...i, theme: t.name })));
+function recentPool() {
+  const cut = new Date(DATA.generated) - HOURS * 3600e3;
+  const recent = allItems().filter((i) => new Date(i.published) >= cut);
+  return recent.length ? [recent, `last ${HOURS} hours`] : [allItems(), "this report"];
+}
+function renderTop() {
+  const [pool, span] = recentPool();
+  document.getElementById("topTitle").textContent = `Most affected stocks · ${span}`;
+  const stocks = {};
+  const add = (sym, kind, i) => {
+    const s = (stocks[sym] ??= { sym, pos: 0, neg: 0, mix: 0, items: new Map() });
+    s[kind]++; s.items.set(i.link, i);
+  };
+  for (const i of pool) {
+    i.good.forEach((s) => add(s, "pos", i));
+    i.bad.forEach((s) => add(s, "neg", i));
+    i.mixed_for.forEach((s) => add(s, "mix", i));
+  }
+  // stocks hit by exactly the same stories (e.g. all tariff exporters) share one card
+  const groups = new Map();
+  for (const s of Object.values(stocks)) {
+    const key = `${s.pos}|${s.neg}|${s.mix}|${[...s.items.keys()].sort().join()}`;
+    if (groups.has(key)) groups.get(key).syms.push(s.sym); else groups.set(key, { ...s, syms: [s.sym] });
+  }
+  const total = (s) => s.pos + s.neg + s.mix;
+  const ranked = [...groups.values()]
+    .sort((a, b) => total(b) - total(a) || Math.abs(b.pos - b.neg) - Math.abs(a.pos - a.neg)).slice(0, 8);
+  const box = document.getElementById("top");
+  if (!ranked.length) { box.append(el("p", "empty", "No story in this window clearly points good or bad for any stock.")); return; }
+  for (const s of ranked) {
+    const lean = s.pos > s.neg ? "positive" : s.neg > s.pos ? "negative" : "mixed";
+    const card = el("div", "card wcard");
+    const top = el("div", "wtop");
+    const name = el("div");
+    const syms = el("div");
+    s.syms.forEach((sym, n) => { if (n) syms.append(", "); syms.append(link(nseUrl(sym), "wsym", sym)); });
+    name.append(syms, el("div", "wname", s.syms.map((x) => DATA.known[x] || x).join(", ")));
+    top.append(name, badge(lean));
+    const counts = el("div", "wcount");
+    counts.append(el("span", "positive", `▲ ${s.pos} good`), el("span", "negative", `▼ ${s.neg} bad`));
+    if (s.mix) counts.append(el("span", "mixed", `◆ ${s.mix} mixed`));
+    // show the stories behind the verdict: same lean first, then most keywords, then newest
+    const forLean = (i) => (s.syms.some((x) => (lean === "positive" ? i.good : lean === "negative" ? i.bad : i.mixed_for).includes(x)) ? 0 : 1);
+    const news = el("ul", "wnews");
+    [...s.items.values()].sort((a, b) => forLean(a) - forLean(b) || b.hits.length - a.hits.length || new Date(b.published) - new Date(a.published))
+      .slice(0, 3).forEach((i) => {
+        const li = el("li");
+        li.append(link(i.link, null, i.title), el("div", "wmeta", `${i.theme} · ${i.source} · ${ago(i.published)}`));
+        const sum = brief(i);
+        if (sum) li.append(el("div", "wmeta", sum));
+        news.append(li);
+      });
+    card.append(top, counts, news);
+    box.append(card);
+  }
+}
+
+/* ---------- latest news ---------- */
+function renderLatest() {
+  const seen = new Map();
+  for (const i of allItems()) {
+    if (seen.has(i.link)) seen.get(i.link).themes.push(i.theme);
+    else seen.set(i.link, { ...i, themes: [i.theme] });
+  }
+  const list = document.getElementById("latest");
+  [...seen.values()].sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 15)
+    .forEach((i) => list.append(itemNode(i, i.themes)));
+}
+
+/* ---------- overview ---------- */
+function renderOverview() {
+  const box = document.getElementById("overview");
+  for (const t of DATA.themes) {
+    const b = el("button", "card ocard");
+    b.type = "button";
+    b.append(el("div", "oname", t.name));
+    const meta = el("div", "ometa");
+    meta.append(el("span", null, `${t.total} stories · +${t.pos} / −${t.neg}`), badge(t.lean));
+    const bar = el("div", "bar");
+    const total = t.pos + t.neg || 1;
+    const p = el("span"); p.style.width = `${(t.pos / total) * 100}%`;
+    const n = el("span"); n.style.width = `${(t.neg / total) * 100}%`;
+    if (t.pos + t.neg) bar.append(p, n);
+    b.append(meta, bar);
+    b.setAttribute("aria-label", `${t.name}: ${t.total} stories, leaning ${LABEL[t.lean]}`);
+    b.onclick = () => document.getElementById(slug(t.name)).scrollIntoView({ behavior: "smooth" });
+    box.append(b);
+  }
+}
+
+/* ---------- theme sections ---------- */
+function brief(i) {
+  // the feed's own summary, cut to its first sentence or two; Google News only repeats the headline, so skip that
+  const s = (i.summary || "").trim();
+  if (!s || s.toLowerCase().startsWith(i.title.toLowerCase().slice(0, 30))) return "";
+  const m = s.match(/^(.{60,280}?[.!?])(\s|$)/);
+  return m ? m[1] : s.length > 280 ? s.slice(0, 277) + "…" : s;
+}
+
+function itemNode(i, themes) {
+  const li = el("li", "item");
+  if (i.new) li.append(el("span", "new", "NEW"));
+  li.append(link(i.link, "title", i.title));
+  const sum = brief(i);
+  if (sum) li.append(el("p", "summary", sum));
+  const meta = el("div", "meta");
+  meta.append(badge(i.signal, i.signal_words.length ? `: ${i.signal_words.join(", ")}` : ""));
+  meta.append(el("span", null, `${i.source} · ${ist(i.published)} IST · ${ago(i.published)}`));
+  if (i.official) meta.append(el("span", "official", "Official source"));
+  if (themes) meta.append(el("span", null, themes.join(", ")));
+  li.append(meta);
+  if (i.good.length || i.bad.length || i.mixed_for.length) {
+    const fx = el("div", "effects");
+    if (i.good.length) fx.append(el("span", "positive", `▲ good for ${i.good.join(", ")}`));
+    if (i.bad.length) fx.append(el("span", "negative", `▼ bad for ${i.bad.join(", ")}`));
+    if (i.mixed_for.length) fx.append(el("span", "mixed", `◆ mixed for ${i.mixed_for.join(", ")}`));
+    li.append(fx);
+  }
+  li.append(el("div", "kw", `Matched: ${i.hits.join(", ")}`));
+  return li;
+}
+
+function visible(i, t) {
+  if (state.lean !== "all" && i.signal !== state.lean) return false;
+  if (state.official && !i.official) return false;
+  if (state.newOnly && !i.new) return false;
+  if (!state.q) return true;
+  const hay = `${i.title} ${i.source} ${t.stocks.map((s) => s.symbol + " " + s.name).join(" ")}`.toLowerCase();
+  return hay.includes(state.q);
+}
+
+function renderThemes() {
+  const main = document.getElementById("themes");
+  main.replaceChildren();
+  let shown = 0;
+  for (const t of DATA.themes) {
+    const items = t.items.filter((i) => visible(i, t));
+    if (!items.length) continue;
+    shown += items.length;
+    const sec = el("section", "card theme");
+    sec.id = slug(t.name);
+    const head = el("div", "thead");
+    head.append(el("h3", null, t.name), badge(t.lean, ` (+${t.pos} / −${t.neg})`), el("span", "tcount", `${t.total} stories`));
+    sec.append(head);
+
+    const stocks = el("div", "stocks");
+    for (const s of t.stocks) {
+      const a = link(nseUrl(s.symbol), "stock");
+      a.title = s.why;
+      a.append(el("span", "sym", s.symbol), el("span", "nm", s.name), badge(s.effect));
+      stocks.append(a);
+    }
+    const why = el("details", "why");
+    why.append(el("summary", null, "Why these stocks, and how they react"));
+    const ul = el("ul");
+    for (const s of t.stocks) {
+      const react = s.react === "opposite" ? " (moves opposite to the theme)" : s.react === "mixed" ? " (effect is mixed)" : "";
+      ul.append(el("li", null, `${s.symbol}: ${s.why}${react}`));
+    }
+    why.append(ul);
+    sec.append(stocks, why);
+
+    const list = el("ul", "items");
+    const open = state.expanded.has(t.name);
+    items.slice(0, open ? items.length : SHOW).forEach((i) => list.append(itemNode(i)));
+    sec.append(list);
+    if (items.length > SHOW) {
+      const more = el("button", "more", open ? "Show fewer" : `Show all ${items.length}`);
+      more.type = "button";
+      more.onclick = () => { open ? state.expanded.delete(t.name) : state.expanded.add(t.name); renderThemes(); };
+      sec.append(more);
+    }
+    main.append(sec);
+  }
+  if (!shown) main.append(el("p", "empty", "No stories match these filters."));
+  const capped = DATA.themes.some((t) => t.total > t.items.length);
+  document.getElementById("shown").textContent = `${shown} stories shown${capped ? " (top 40 per theme)" : ""}`;
+}
+
+/* ---------- controls ---------- */
+function renderControls() {
+  const seg = document.getElementById("leanFilter");
+  for (const lean of ["all", "positive", "negative", "mixed", "unclear"]) {
+    const b = el("button", null, lean === "all" ? "All" : `${ARROW[lean]} ${LABEL[lean]}`);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(lean === state.lean));
+    b.onclick = () => { state.lean = lean; seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderThemes(); };
+    seg.append(b);
+  }
+  let t;
+  document.getElementById("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); renderThemes(); }, 150); });
+  document.getElementById("official").addEventListener("change", (e) => { state.official = e.target.checked; renderThemes(); });
+  document.getElementById("newOnly").addEventListener("change", (e) => { state.newOnly = e.target.checked; renderThemes(); });
+}
+
+/* ---------- auto-refresh while the watcher runs, keeping filters and scroll ---------- */
+const KEY = "radar-view";
+function restoreView() {
+  const v = JSON.parse(sessionStorage.getItem(KEY) || "null");
+  if (!v) return;
+  Object.assign(state, { q: v.q, lean: v.lean, official: v.official, newOnly: v.newOnly, expanded: new Set(v.expanded) });
+  document.getElementById("q").value = v.q;
+  document.getElementById("official").checked = v.official;
+  document.getElementById("newOnly").checked = v.newOnly;
+  document.querySelectorAll("#leanFilter button").forEach((b, n) => b.setAttribute("aria-pressed", String(["all", "positive", "negative", "mixed", "unclear"][n] === v.lean)));
+  renderThemes();
+  window.scrollTo(0, v.y);
+}
+// remember filters and scroll whenever the page is replaced (own reload, or Streamlit swapping in a new report)
+addEventListener("pagehide", () => sessionStorage.setItem(KEY, JSON.stringify({ ...state, expanded: [...state.expanded], y: scrollY })));
+if (DATA.refresh && DATA.reload) setTimeout(() => location.reload(), DATA.refresh * 60000);
+
+
+if (NEW_COUNT) document.title = `(${NEW_COUNT} new) ` + document.title;
+renderHeader(); renderTop(); renderLatest(); renderOverview(); renderControls(); renderThemes(); restoreView();
+</script>
+</body>
+</html>
