@@ -21,6 +21,14 @@ The app checks every source every 5 minutes in the background, even when no one 
 
 To use it away from home, deploy the folder to Streamlit Community Cloud. It's free and needs a GitHub account. Its memory resets whenever the cloud app restarts or sleeps after a long idle time.
 
+### Live app and keeping it awake
+
+The live app is at https://stocks-news.streamlit.app and redeploys whenever `main` changes.
+
+Streamlit puts free apps to sleep after about 12 hours without a browser visit. `.github/workflows/keep-awake.yml` runs `tools/wake.py` every 4 hours on GitHub Actions. That script opens the app in a real browser, and if it's asleep, clicks "get this app back up". To check it or run it by hand, use the repo's **Actions** tab, then **Keep app awake**, then **Run workflow**.
+
+GitHub pauses scheduled workflows in repos with no commits for 60 days and emails you first. Re-enable the workflow from the Actions tab, or push any small change.
+
 ## Run it without Streamlit
 
 Needs Python 3.10+ and nothing else (standard library only).
