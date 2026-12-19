@@ -55,6 +55,12 @@
   .wnews { margin: 8px 0 0; padding-left: 16px; font-size: 13px; }
   .wnews li { margin: 4px 0; }
   .empty { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  .wrate { font-size: 12px; margin-top: 6px; color: var(--dim); }
+  .wrate b { font-weight: 600; }
+  .wrate .positive, .wrate .negative, .wrate .mixed, .wcall .positive, .wcall .negative, .wcall .mixed { background: none; }
+  .wcall { font-size: 12px; margin-top: 6px; color: var(--dim); }
+  .wcall a { color: var(--text); }
+  .kind { font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: var(--accent); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
   .wcount { display: flex; gap: 10px; font-size: 13px; font-weight: 600; margin-top: 8px; }
   .wcount span { background: none; }
   .wmeta { color: var(--dim); font-size: 12px; }
@@ -136,6 +142,10 @@
   <h2>Latest news</h2>
   <ul class="card latest items" id="latest"></ul>
 
+  <h2>Analyst &amp; economist calls · last 24 hours</h2>
+  <p class="sub">Brokerage upgrades, downgrades and target prices, and economist or ratings-agency outlooks, picked from the news. "Analysts" lines on stock cards are Yahoo Finance's consensus of brokerage analysts.</p>
+  <ul class="card latest items" id="calls"></ul>
+
   <h2>Themes</h2>
   <div class="overview" id="overview"></div>
 
@@ -206,7 +216,7 @@ function recentPool() {
 function renderTop() {
   document.getElementById("top").replaceChildren();
   const [pool, span] = recentPool();
-  document.getElementById("topTitle").textContent = `Most affected stocks · ${span}`;
+  document.getElementById("topTitle").textContent = `Most affected stocks · ${span}, freshest news first`;
   const stocks = {};
   const add = (sym, kind, i) => {
     const s = (stocks[sym] ??= { sym, pos: 0, neg: 0, mix: 0, items: new Map() });
@@ -223,10 +233,18 @@ function renderTop() {
     const key = `${s.pos}|${s.neg}|${s.mix}|${[...s.items.keys()].sort().join()}`;
     if (groups.has(key)) groups.get(key).syms.push(s.sym); else groups.set(key, { ...s, syms: [s.sym] });
   }
-  const total = (s) => s.pos + s.neg + s.mix;
+  // freshest first: a story counts half as much every 2 hours, so new news moves a stock up and old news fades.
+  // At most 2 cards per theme, so one busy theme (crude oil) can't fill the whole row.
+  const now = new Date(DATA.generated);
+  const heat = (g) => [...g.items.values()].reduce((h, i) => h + 0.5 ** (Math.max(0, now - new Date(i.published)) / 72e5), 0);
+  const mainTheme = (g) => { const c = {}; for (const i of g.items.values()) c[i.theme] = (c[i.theme] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+  const perTheme = {};
   const ranked = [...groups.values()]
     .filter((g) => !searching() || g.syms.some(stockMatches))
-    .sort((a, b) => total(b) - total(a) || Math.abs(b.pos - b.neg) - Math.abs(a.pos - a.neg)).slice(0, 8);
+    .map((g) => ({ ...g, heat: heat(g), main: mainTheme(g) }))
+    .sort((a, b) => b.heat - a.heat)
+    .filter((g) => searching() || (perTheme[g.main] = (perTheme[g.main] || 0) + 1) <= 2)
+    .slice(0, 8);
   const box = document.getElementById("top");
   if (!ranked.length) {
     box.append(el("p", "empty", searching() ? "No story in this window points good or bad for that stock."
@@ -256,6 +274,8 @@ function renderTop() {
     const counts = el("div", "wcount");
     counts.append(el("span", "positive", `▲ ${s.pos} good`), el("span", "negative", `▼ ${s.neg} bad`));
     if (s.mix) counts.append(el("span", "mixed", `◆ ${s.mix} mixed`));
+    const newest = [...s.items.values()].reduce((a, i) => (new Date(i.published) > new Date(a) ? i.published : a), "1970-01-01");
+    counts.append(el("span", "wmeta", `latest ${ago(newest)}`));
     // show the stories behind the verdict: same lean first, then most keywords, then newest
     const forLean = (i) => (s.syms.some((x) => (lean === "positive" ? i.good : lean === "negative" ? i.bad : i.mixed_for).includes(x)) ? 0 : 1);
     const news = el("ul", "wnews");
@@ -267,9 +287,57 @@ function renderTop() {
         if (sum) li.append(el("div", "wmeta", sum));
         news.append(li);
       });
-    card.append(top, whys, counts, news);
+    card.append(top, whys);
+    const rated = s.syms.filter((x) => DATA.ratings[x]).slice(0, 4);
+    rated.forEach((x) => card.append(ratingNode(x, s.syms.length > 1)));
+    const call = (DATA.calls || []).find((c) => c.kind === "broker" && c.stocks.some((x) => s.syms.includes(x)));
+    if (call) {
+      const d = el("div", "wcall");
+      d.append(el("span", call.lean, `${ARROW[call.lean]} Latest call: `), link(call.link, null, call.title), ` · ${ago(call.published)}`);
+      card.append(d);
+    }
+    card.append(counts, news);
     box.append(card);
   }
+}
+
+/* ---------- analyst ratings ---------- */
+const RATE_LEAN = (r) => (/buy/.test(r) ? "positive" : /sell|under/.test(r) ? "negative" : "mixed");
+const rupees = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+function ratingNode(sym, showSym) {
+  const r = DATA.ratings[sym];
+  const d = el("div", "wrate");
+  if (showSym) d.append(el("b", null, `${sym}: `));
+  d.append("Analysts ", el("b", RATE_LEAN(r.rating), r.rating.replace(/\b\w/g, (c) => c.toUpperCase())), ` (${r.analysts})`);
+  if (r.target) {
+    const up = r.price ? ` (${r.target >= r.price ? "+" : ""}${Math.round((r.target / r.price - 1) * 100)}% vs ${rupees(r.price)})` : "";
+    d.append(` · avg target ${rupees(r.target)}${up}`);
+  }
+  if (r.buy != null) d.append(` · ${r.buy} buy, ${r.hold} hold, ${r.sell} sell`);
+  return d;
+}
+
+/* ---------- analyst & economist calls ---------- */
+function renderCalls() {
+  const list = document.getElementById("calls");
+  list.replaceChildren();
+  const shown = (DATA.calls || [])
+    .filter((c) => !searching() || textMatches(`${c.title} ${c.source}`) || c.stocks.some(stockMatches))
+    .slice(0, 12);
+  for (const c of shown) {
+    const li = el("li", "item");
+    li.append(link(c.link, "title", c.title));
+    const sum = brief(c);
+    if (sum) li.append(el("p", "summary", sum));
+    const meta = el("div", "meta");
+    meta.append(el("span", "kind", c.kind === "broker" ? "BROKER CALL" : "ECONOMY OUTLOOK"),
+      badge(c.lean, c.words.length ? `: ${c.words.join(", ")}` : ""),
+      el("span", null, `${c.source} · ${ist(c.published)} IST · ${ago(c.published)}`));
+    li.append(meta);
+    c.stocks.forEach((x) => { const r = DATA.ratings[x] ? ratingNode(x, true) : el("div", "wrate", `${x}: no analyst consensus available`); li.append(r); });
+    list.append(li);
+  }
+  if (!shown.length) list.append(el("li", "item empty", searching() ? "No call matches your search." : "No analyst or economist call in the news in the last 24 hours."));
 }
 
 /* ---------- latest news ---------- */
@@ -408,7 +476,7 @@ function renderControls() {
     seg.append(b);
   }
   let t;
-  document.getElementById("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); state.qn = norm(state.q); renderTop(); renderLatest(); renderThemes(); }, 150); });
+  document.getElementById("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); state.qn = norm(state.q); renderTop(); renderLatest(); renderCalls(); renderThemes(); }, 150); });
   document.getElementById("official").addEventListener("change", (e) => { state.official = e.target.checked; renderThemes(); });
   document.getElementById("newOnly").addEventListener("change", (e) => { state.newOnly = e.target.checked; renderThemes(); });
 }
@@ -423,7 +491,7 @@ function restoreView() {
   document.getElementById("official").checked = v.official;
   document.getElementById("newOnly").checked = v.newOnly;
   document.querySelectorAll("#leanFilter button").forEach((b, n) => b.setAttribute("aria-pressed", String(["all", "positive", "negative", "mixed", "unclear"][n] === v.lean)));
-  renderTop(); renderLatest(); renderThemes();
+  renderTop(); renderLatest(); renderCalls(); renderThemes();
   window.scrollTo(0, v.y);
 }
 // remember filters and scroll whenever the page is replaced (own reload, or Streamlit swapping in a new report)
@@ -432,7 +500,7 @@ if (DATA.refresh && DATA.reload) setTimeout(() => location.reload(), DATA.refres
 
 
 if (NEW_COUNT) document.title = `(${NEW_COUNT} new) ` + document.title;
-renderHeader(); renderTop(); renderLatest(); renderOverview(); renderControls(); renderThemes(); restoreView();
+renderHeader(); renderTop(); renderLatest(); renderCalls(); renderOverview(); renderControls(); renderThemes(); restoreView();
 </script>
 </body>
 </html>

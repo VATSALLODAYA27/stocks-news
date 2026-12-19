@@ -22,5 +22,7 @@
   {"name": "MarketWatch top stories", "url": "https://feeds.marketwatch.com/marketwatch/topstories/", "official": false},
   {"name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "official": false},
   {"name": "Techmeme", "url": "https://www.techmeme.com/feed.xml", "official": false},
-  {"name": "Hacker News", "url": "https://news.ycombinator.com/rss", "official": false}
+  {"name": "Hacker News", "url": "https://news.ycombinator.com/rss", "official": false},
+  {"name": "Google News: Broker calls", "official": false, "url": "https://news.google.com/rss/search?q=%28brokerage%20OR%20analysts%29%20%28%22target%20price%22%20OR%20upgrade%20OR%20downgrade%20OR%20%22buy%20rating%22%20OR%20%22sell%20rating%22%29%20NSE%20stock%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"},
+  {"name": "Google News: Economist outlook", "official": false, "url": "https://news.google.com/rss/search?q=%28economists%20OR%20IMF%20OR%20%22World%20Bank%22%20OR%20Moody%27s%20OR%20Fitch%20OR%20Crisil%29%20India%20%28GDP%20OR%20inflation%20OR%20RBI%20OR%20rupee%29%20forecast%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"}
 ]

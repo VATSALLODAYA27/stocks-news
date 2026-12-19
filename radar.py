@@ -25,6 +25,8 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+import ratings
+
 ROOT = Path(__file__).resolve().parent
 IST = timezone(timedelta(hours=5, minutes=30))  # India has no daylight saving, so a fixed offset is exact
 HEADERS = {"User-Agent": "Mozilla/5.0 (personal news-radar)"}
@@ -59,7 +61,8 @@ def _text(el):
 
 def _clean(s):
     """Feed text often contains HTML; reduce it to plain text."""
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+    # unescaped twice: some feeds (Mint) escape twice, which would show "&amp;nbsp;" as "&nbsp;"
+    return re.sub(r"\s+", " ", html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", s)))).strip()
 
 
 def _date(s):
@@ -283,7 +286,59 @@ def build(results, themes, since):
 
 
 # ---------- output ----------
-def report_data(groups, themes, since, now, errors, feed_count, new_since=None, refresh=0, reload=True):
+CALL_WINDOW = timedelta(hours=24)
+
+
+def compile_calls(cfg, themes):
+    """Turn config/calls.json into regexes, plus one pattern per stock to spot which stocks a call names."""
+    skip = set(cfg.get("skip_names", []))
+    out = {k: {f: _patterns(cfg[k][f]) for f in cfg[k]} for k in ("broker", "economist")}
+    phrases = cfg.get("confusions", {}).get("phrases", [])
+    out["confusions"] = re.compile("|".join(map(re.escape, sorted(phrases, key=len, reverse=True)))) if phrases else None
+    stocks = {}
+    for t in themes:
+        for s in t["stocks"]:
+            words = [w for w in [s["symbol"], s["name"], *s.get("aka", [])] if w not in skip and len(w) >= 3]
+            stocks.setdefault(s["symbol"], set()).update(words)
+    out["stocks"] = {sym: _patterns(sorted(ws)) for sym, ws in stocks.items()}
+    return out
+
+
+def find_calls(results, rules, since, limit=30):
+    """Broker/analyst calls on stocks and economist or ratings-agency outlooks, newest first.
+    A broker call needs a call word (upgrade, target price, rating...) and a who word (brokerage, analysts,
+    a brokerage's name), or must come from the broker-calls feed. Same for economist outlooks."""
+    stories = sorted(((f, it) for f, items, _ in results for it in items if it["published"] and it["published"] >= since),
+                     key=lambda p: p[1]["published"], reverse=True)
+    out, seen = [], set()
+    for feed, it in stories:
+        link, key = safe_link(it["link"]), story_key(it["title"])
+        if not link or key in seen or link in seen:
+            continue
+        title = it["title"]
+        b, e = rules["broker"], rules["economist"]
+        if (_find(b["call"], title) and _find(b["context"], title)
+                and (_find(b["who"], title) or feed["name"] == "Google News: Broker calls")):
+            kind, r = "broker", b
+        elif (_find(e["topic"], title) and _find(e["where"], title.replace("US$", "$"))
+              and (_find(e["who"], title) or feed["name"] == "Google News: Economist outlook")):
+            kind, r = "economist", e
+        else:
+            continue
+        seen.update((key, link))
+        named = rules["confusions"].sub(" ", title) if rules["confusions"] else title
+        pos, neg = _find(r["positive"], title), _find(r["negative"], title)
+        lean = "mixed" if pos and neg else "positive" if pos else "negative" if neg else "unclear"
+        out.append({"title": title, "summary": _clean(it.get("summary", "")), "link": link, "source": feed["name"],
+                    "published": it["published"], "kind": kind, "lean": lean, "words": sorted(pos | neg),
+                    "stocks": [sym for sym, pats in rules["stocks"].items() if _find(pats, named)]})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def report_data(groups, themes, since, now, errors, feed_count, new_since=None, refresh=0, reload=True,
+                calls=(), ratings=None):
     """Everything the dashboard needs, as plain JSON-able data.
     new_since: stories first seen at or after this time get a NEW badge. refresh: poll interval in minutes.
     reload: the page reloads itself every refresh minutes (off under Streamlit, which refreshes it instead)."""
@@ -298,10 +353,13 @@ def report_data(groups, themes, since, now, errors, feed_count, new_since=None, 
             "stocks": [{"symbol": s["symbol"], "name": s["name"], "aka": s.get("aka", []), "why": s["why"], "react": s.get("react", "same"),
                         "effect": effect(g["lean"], s.get("react", "same"))} for s in g["theme"]["stocks"]],
             "items": [{k: i[k] for k in ("title", "summary", "link", "source", "official", "hits", "signal", "signal_words",
-                                         "good", "bad", "mixed_for")} | {"published": iso(i["published"]), "new": is_new(i)}
+                                         "good", "bad", "mixed_for")}
+                      | {"published": iso(i["published"]), "new": is_new(i), "summary": _clean(i["summary"])}
                       for i in g["items"][:40]],
             "total": len(g["items"]),
         } for g in groups],
+        "calls": [c | {"published": iso(c["published"])} for c in calls],
+        "ratings": ratings or {},
     }
 
 
@@ -328,11 +386,22 @@ def run_once(args, quiet=False):
     errors = [f"{f['name']} ({err})" for f, _, err in results if err]
     groups = build(store_results(store), themes, since)
 
+    calls = find_calls(store_results(store), compile_calls(load("calls.json"), themes), now - CALL_WINDOW)
+    rating_cache = ratings.load()
+    try:  # stocks in the news first, so the ones on screen get their ratings soonest
+        in_news = [sym for g in groups for i in g["items"] for sym in i["good"] + i["bad"] + i["mixed_for"]]
+        order = list(dict.fromkeys(in_news + [c for x in calls for c in x["stocks"]] + [s["symbol"] for t in themes for s in t["stocks"]]))
+        if ratings.refresh(order, rating_cache):
+            ratings.save(rating_cache)
+    except Exception as e:  # ratings are a bonus; never let them break the news
+        errors.append(f"analyst ratings ({type(e).__name__})")
+
     out_dir = ROOT / "reports"
     out_dir.mkdir(exist_ok=True)
     data = report_data(groups, themes, since, now, errors, len(feeds),
                        new_since=now - NEW_FOR, refresh=args.watch or 0,
-                       reload=getattr(args, "reload", True))
+                       reload=getattr(args, "reload", True),
+                       calls=calls, ratings=ratings.for_report(rating_cache))
     page = report_html(data)
     path = out_dir / f"{now:%Y-%m-%d}.html"
     path.write_text(page, encoding="utf-8")

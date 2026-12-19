@@ -81,11 +81,13 @@ news-radar/
 
 ## What the dashboard shows
 
-1. **Most affected stocks (last 6 hours):** stocks ranked by how many recent stories point good or bad for them, with the 3 stories behind each verdict. Stocks hit by exactly the same stories (such as all the tariff exporters) share one card.
+1. **Most affected stocks (last 6 hours):** stocks ranked by how fresh their news is: each story counts half as much every 2 hours, so new news moves a stock up and old news fades, and no theme gets more than 2 cards. Each card shows why the stock reacts, Yahoo Finance's analyst consensus (rating, number of analysts, average target price and the buy/hold/sell split, refreshed every 12 hours), the latest broker call naming it, and the 3 stories behind the verdict. Stocks hit by exactly the same stories share one card.
 2. **Latest news:** the 15 newest matching stories, each with a one or two sentence summary when the source provides one.
 3. **Themes:** an overview card for each theme. Click one to jump to its full story list, which has search and filters.
 
 About summaries: they come from the source's own feed text, cut to its first sentence or two. Google News sends only the headline, so most of its stories have no summary.
+
+**Analyst & economist calls (last 24 hours):** brokerage upgrades, downgrades and target prices, and economist or ratings-agency outlooks (IMF, Moody's, Crisil...) found in the news, using the word lists in `config/calls.json`. Analyst ratings come from Yahoo Finance through `ratings.py` (cached in `data/ratings.json`); small caps without coverage show none. Both are leads to read further, not advice.
 
 ## Positive or negative, and for which stock
 

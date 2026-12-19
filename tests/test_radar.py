@@ -181,5 +181,53 @@ class FeedRepairTests(unittest.TestCase):
         self.assertEqual(i["title"], "M&M sales jump")
 
 
+class CallTests(unittest.TestCase):
+    def setUp(self):
+        themes = radar.compile_themes(radar.load("themes.json"), radar.load("signals.json"))
+        self.rules = radar.compile_calls(radar.load("calls.json"), themes)
+        self.now = datetime(2026, 12, 4, tzinfo=timezone.utc)
+
+    def calls(self, *titles, feed="Some outlet"):
+        items = [{"title": t, "summary": "", "link": f"https://x.com/{n}", "published": self.now} for n, t in enumerate(titles)]
+        return radar.find_calls([({"name": feed}, items, None)], self.rules, self.now - timedelta(hours=1))
+
+    def test_broker_call_names_stock_and_lean(self):
+        [c] = self.calls("Jefferies upgrades HAL to buy, raises target price")
+        self.assertEqual((c["kind"], c["lean"], c["stocks"]), ("broker", "positive", ["HAL"]))
+        [c] = self.calls("Motilal Oswal downgrades Infosys shares to sell")
+        self.assertEqual((c["lean"], c["stocks"]), ("negative", ["INFY"]))
+
+    def test_lookalike_companies_are_not_tagged(self):
+        [c] = self.calls("L&T Finance stock: ICICI Securities sees 39% upside")
+        self.assertEqual(c["stocks"], [])
+
+    def test_non_calls_and_foreign_outlooks_are_skipped(self):
+        self.assertEqual(self.calls("JPMorgan races to upgrade encryption by July 2027",
+                                    "IMF sees Pakistan's economy growing 3.5% in FY27"), [])
+
+    def test_economist_outlook(self):
+        [c] = self.calls("Economists say India's growth engine is set to lose steam in 2027")
+        self.assertEqual((c["kind"], c["lean"]), ("economist", "negative"))
+
+
+class RatingTests(unittest.TestCase):
+    def test_refresh_fetches_stale_only_and_survives_failures(self):
+        import ratings
+        now = datetime(2026, 12, 4, tzinfo=timezone.utc)
+        cache = {"OLD": {"at": (now - timedelta(hours=1)).isoformat(), "data": {"rating": "buy"}}}
+
+        def fetch(sym):
+            if sym == "BAD":
+                raise OSError("404")
+            return {"rating": "hold"}
+        n = ratings.refresh(["OLD", "BAD", "NEW"], cache, now=now, fetch=fetch)
+        self.assertEqual(n, 1)  # OLD is fresh, BAD failed, NEW fetched
+        self.assertEqual(cache["OLD"]["data"], {"rating": "buy"})
+        self.assertEqual(cache["NEW"]["data"], {"rating": "hold"})
+        self.assertEqual(ratings.refresh(["BAD"], cache, now=now + timedelta(minutes=10), fetch=fetch), 0)
+        self.assertEqual(ratings.label(1.2), "strong buy")
+        self.assertEqual(ratings.label(3.0), "hold")
+
+
 if __name__ == "__main__":
     unittest.main()
