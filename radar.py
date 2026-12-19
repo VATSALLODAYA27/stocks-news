@@ -338,7 +338,7 @@ def find_calls(results, rules, since, limit=30):
 
 
 def report_data(groups, themes, since, now, errors, feed_count, new_since=None, refresh=0, reload=True,
-                calls=(), ratings=None):
+                calls=(), ratings=None, quotes=None):
     """Everything the dashboard needs, as plain JSON-able data.
     new_since: stories first seen at or after this time get a NEW badge. refresh: poll interval in minutes.
     reload: the page reloads itself every refresh minutes (off under Streamlit, which refreshes it instead)."""
@@ -360,6 +360,7 @@ def report_data(groups, themes, since, now, errors, feed_count, new_since=None, 
         } for g in groups],
         "calls": [c | {"published": iso(c["published"])} for c in calls],
         "ratings": ratings or {},
+        "quotes": quotes or {},
     }
 
 
@@ -396,13 +397,18 @@ def run_once(args, quiet=False):
             ratings.save(rating_cache)
     except Exception as e:  # ratings are a bonus; never let them break the news
         errors.append(f"analyst ratings ({type(e).__name__})")
+    try:
+        quotes = ratings.refresh_quotes(sorted({s["symbol"] for t in themes for s in t["stocks"]}))
+    except Exception as e:
+        quotes = {}
+        errors.append(f"prices ({type(e).__name__})")
 
     out_dir = ROOT / "reports"
     out_dir.mkdir(exist_ok=True)
     data = report_data(groups, themes, since, now, errors, len(feeds),
                        new_since=now - NEW_FOR, refresh=args.watch or 0,
                        reload=getattr(args, "reload", True),
-                       calls=calls, ratings=ratings.for_report(rating_cache))
+                       calls=calls, ratings=ratings.for_report(rating_cache), quotes=quotes)
     page = report_html(data)
     path = out_dir / f"{now:%Y-%m-%d}.html"
     path.write_text(page, encoding="utf-8")

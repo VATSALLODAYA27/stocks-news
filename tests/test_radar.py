@@ -228,6 +228,16 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(ratings.label(1.2), "strong buy")
         self.assertEqual(ratings.label(3.0), "hold")
 
+    def test_quotes_keep_last_good_on_failure(self):
+        import ratings, tempfile
+        path = Path(tempfile.mkdtemp()) / "q.json"
+        good = ratings.refresh_quotes(["HAL"], path, fetch=lambda s: {"HAL": {"price": 10, "change": 1, "pct": 11.1, "date": "2026-12-18"}})
+        self.assertEqual(good["HAL"]["price"], 10)
+
+        def broken(s):
+            raise OSError("down")
+        self.assertEqual(ratings.refresh_quotes(["HAL"], path, fetch=broken)["HAL"]["price"], 10)
+
 
 if __name__ == "__main__":
     unittest.main()

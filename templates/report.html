@@ -61,6 +61,10 @@
   .wcall { font-size: 12px; margin-top: 6px; color: var(--dim); }
   .wcall a { color: var(--text); }
   .kind { font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: var(--accent); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+  .wcmp { font-size: 13px; margin-top: 4px; }
+  .wcmp b { font-weight: 700; }
+  .wcmp .positive, .wcmp .negative { background: none; font-weight: 600; }
+  .wcmp .when { color: var(--dim); font-size: 11px; }
   .wcount { display: flex; gap: 10px; font-size: 13px; font-weight: 600; margin-top: 8px; }
   .wcount span { background: none; }
   .wmeta { color: var(--dim); font-size: 12px; }
@@ -259,6 +263,7 @@ function renderTop() {
     const syms = el("div");
     s.syms.forEach((sym, n) => { if (n) syms.append(", "); syms.append(link(nseUrl(sym), "wsym", sym)); });
     name.append(syms, el("div", "wname", s.syms.map((x) => DATA.known[x] || x).join(", ")));
+    s.syms.filter((x) => DATA.quotes?.[x]).slice(0, 5).forEach((x) => name.append(quoteNode(x, s.syms.length > 1)));
     top.append(name, badge(lean));
     // why it moves: the stock's reason in the theme behind most of its stories
     const byTheme = {};
@@ -301,6 +306,24 @@ function renderTop() {
   }
 }
 
+/* ---------- current market price ---------- */
+function quoteWhen(q) {
+  const today = new Date(DATA.generated).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  return q.date === today ? "today, ~15 min delayed"
+    : new Date(q.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + " close";
+}
+function quoteNode(sym, showSym) {
+  const q = DATA.quotes[sym];
+  const d = el("div", "wcmp");
+  if (showSym) d.append(el("span", null, `${sym} `));
+  const up = q.change >= 0;
+  const money = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  d.append(el("b", null, money(q.price)), " ",
+    el("span", up ? "positive" : "negative", `${up ? "▲ +" : "▼ "}${q.change.toFixed(2)} (${up ? "+" : ""}${q.pct.toFixed(2)}%)`),
+    " ", el("span", "when", quoteWhen(q)));
+  return d;
+}
+
 /* ---------- analyst ratings ---------- */
 const RATE_LEAN = (r) => (/buy/.test(r) ? "positive" : /sell|under/.test(r) ? "negative" : "mixed");
 const rupees = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -309,8 +332,10 @@ function ratingNode(sym, showSym) {
   const d = el("div", "wrate");
   if (showSym) d.append(el("b", null, `${sym}: `));
   d.append("Analysts ", el("b", RATE_LEAN(r.rating), r.rating.replace(/\b\w/g, (c) => c.toUpperCase())), ` (${r.analysts})`);
+  const price = DATA.quotes?.[sym]?.price || r.price;  // upside vs the latest price, not the price when rated
   if (r.target) {
-    const up = r.price ? ` (${r.target >= r.price ? "+" : ""}${Math.round((r.target / r.price - 1) * 100)}% vs ${rupees(r.price)})` : "";
+    const pct = price ? Math.round((r.target / price - 1) * 100) : null;
+    const up = pct == null ? "" : pct >= 0 ? ` (+${pct}% upside vs CMP)` : ` (${-pct}% below CMP)`;
     d.append(` · avg target ${rupees(r.target)}${up}`);
   }
   if (r.buy != null) d.append(` · ${r.buy} buy, ${r.hold} hold, ${r.sell} sell`);
@@ -334,7 +359,10 @@ function renderCalls() {
       badge(c.lean, c.words.length ? `: ${c.words.join(", ")}` : ""),
       el("span", null, `${c.source} · ${ist(c.published)} IST · ${ago(c.published)}`));
     li.append(meta);
-    c.stocks.forEach((x) => { const r = DATA.ratings[x] ? ratingNode(x, true) : el("div", "wrate", `${x}: no analyst consensus available`); li.append(r); });
+    c.stocks.forEach((x) => {
+      if (DATA.quotes?.[x]) li.append(quoteNode(x, true));
+      li.append(DATA.ratings[x] ? ratingNode(x, true) : el("div", "wrate", `${x}: no analyst consensus available`));
+    });
     list.append(li);
   }
   if (!shown.length) list.append(el("li", "item empty", searching() ? "No call matches your search." : "No analyst or economist call in the news in the last 24 hours."));

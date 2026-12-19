@@ -81,7 +81,7 @@ news-radar/
 
 ## What the dashboard shows
 
-1. **Most affected stocks (last 6 hours):** stocks ranked by how fresh their news is: each story counts half as much every 2 hours, so new news moves a stock up and old news fades, and no theme gets more than 2 cards. Each card shows why the stock reacts, Yahoo Finance's analyst consensus (rating, number of analysts, average target price and the buy/hold/sell split, refreshed every 12 hours), the latest broker call naming it, and the 3 stories behind the verdict. Stocks hit by exactly the same stories share one card.
+1. **Most affected stocks (last 6 hours):** stocks ranked by how fresh their news is: each story counts half as much every 2 hours, so new news moves a stock up and old news fades, and no theme gets more than 2 cards. Each card shows the current market price (CMP) and today's change (Yahoo Finance, about 15 minutes delayed, refreshed every check; the last close when the market is shut), why the stock reacts, Yahoo Finance's analyst consensus (rating, number of analysts, average target price and the buy/hold/sell split, refreshed every 12 hours), the latest broker call naming it, and the 3 stories behind the verdict. Stocks hit by exactly the same stories share one card.
 2. **Latest news:** the 15 newest matching stories, each with a one or two sentence summary when the source provides one.
 3. **Themes:** an overview card for each theme. Click one to jump to its full story list, which has search and filters.
 
