@@ -389,7 +389,8 @@ def run_once(args, quiet=False):
     calls = find_calls(store_results(store), compile_calls(load("calls.json"), themes), now - CALL_WINDOW)
     rating_cache = ratings.load()
     try:  # stocks in the news first, so the ones on screen get their ratings soonest
-        in_news = [sym for g in groups for i in g["items"] for sym in i["good"] + i["bad"] + i["mixed_for"]]
+        newest = sorted((i for g in groups for i in g["items"]), key=lambda i: i["published"], reverse=True)
+        in_news = [sym for i in newest for sym in i["good"] + i["bad"] + i["mixed_for"]]  # top cards = freshest news
         order = list(dict.fromkeys(in_news + [c for x in calls for c in x["stocks"]] + [s["symbol"] for t in themes for s in t["stocks"]]))
         if ratings.refresh(order, rating_cache):
             ratings.save(rating_cache)
