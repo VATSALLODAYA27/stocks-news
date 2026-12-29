@@ -138,14 +138,9 @@ When a stock moves on news the radar missed, ask why. Was a keyword missing, or 
   News from all of these still arrives through the Google News searches.
 - **Not covered:** X (Twitter) has no free API, so follow those accounts yourself.
 
-## Auto-start at login
+## Running it on this PC (optional)
 
-`start-radar.cmd` starts the Streamlit app (which includes the 5-minute poller) in a minimized window. A copy of it is in your Windows Startup folder, so it runs every time you log in:
+The live app at https://stocks-news.streamlit.app runs in the cloud all the time, so nothing needs to run on this PC. It checks every 5 minutes, and when you open it after a quiet spell it runs a catch-up check straight away.
 
-`C:\Users\Vatsu\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\News Radar.cmd`
+Auto-start at login was removed on 29 Dec 2026, because it opened a console window every morning. To run a local copy by hand, double-click `start-radar.cmd`. That copy needs yfinance for prices and ratings: `pip install -r requirements.txt` with the same Python it uses.
 
-- **To stop auto-start:** delete that copy.
-- **To stop it for now:** close the minimized "News Radar" window.
-- **Don't run `radar.py --watch` at the same time.** Both would poll the same feeds and write the same memory file.
-
-A Task Scheduler login task would need admin rights, so the Startup folder is used instead.

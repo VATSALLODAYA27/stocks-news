@@ -118,6 +118,8 @@ def refresh_quotes(symbols, path=QUOTES, fetch=fetch_quotes):
     old = load(path)
     try:
         new = fetch(symbols)
+    except ImportError:
+        raise  # yfinance missing: let the report say so instead of quietly showing old prices
     except Exception:
         return old
     if new:
